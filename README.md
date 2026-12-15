@@ -86,4 +86,4 @@ Netlify and Cloudflare Pages also work: build command `npm run build`, output di
 
 ## Social preview image and favicons
 
-`npm run og` generates `public/og.png` (the card shown when the link is shared on LinkedIn, Slack and so on) and the favicons (`favicon.ico`, `icon-192.png`, `apple-touch-icon.png`). The favicons are cut from your photo in `src/assets/profile.jpg`. Run it again after changing your title or photo. If you use a new photo, adjust the `FACE` crop at the top of `scripts/generate-og.mjs` so your face fills the circle.
+`npm run og` generates `public/og.jpg` (the preview card with your photo, shown when the link is shared on WhatsApp, LinkedIn, Slack and so on) and the favicons (`favicon.ico`, `icon-192.png`, `apple-touch-icon.png`). The favicons are cut from your photo in `src/assets/profile.jpg`. Run it again after changing your title or photo. If you use a new photo, adjust the `FACE` crop at the top of `scripts/generate-og.mjs` so your face fills the circle.

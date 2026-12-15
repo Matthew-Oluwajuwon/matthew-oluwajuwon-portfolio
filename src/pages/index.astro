@@ -19,7 +19,7 @@ const jsonLd = {
   jobTitle: site.role,
   description: site.description,
   url: Astro.site?.href,
-  image: new URL('/og.png', Astro.site).href,
+  image: new URL('/og.jpg', Astro.site).href,
   email: `mailto:${site.email}`,
   address: { '@type': 'PostalAddress', addressLocality: 'Lagos', addressCountry: 'NG' },
   sameAs: [site.socials.github, site.socials.linkedin],
