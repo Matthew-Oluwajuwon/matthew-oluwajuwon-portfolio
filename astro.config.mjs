@@ -2,17 +2,16 @@
 import { defineConfig, envField } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
+/** The live address. Change it here if the domain ever changes. */
+const PRODUCTION_URL = 'https://matthewoluwajuwon.site';
+
 /**
  * The public URL of the site, used for canonical links, the sitemap, RSS and social previews.
- * Set SITE_URL when you have a custom domain. Otherwise Vercel and Netlify URLs are picked up automatically.
+ * Every hosted build (Vercel, Netlify) uses the live domain, so shared links always get a matching preview.
+ * A SITE_URL environment variable overrides it; local builds use localhost.
  */
 const SITE_URL =
-  process.env.SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : process.env.NETLIFY && process.env.URL
-      ? process.env.URL
-      : 'http://localhost:4321');
+  process.env.SITE_URL || (process.env.VERCEL || process.env.NETLIFY ? PRODUCTION_URL : 'http://localhost:4321');
 
 export default defineConfig({
   site: SITE_URL,

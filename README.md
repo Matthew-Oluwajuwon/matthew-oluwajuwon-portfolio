@@ -80,7 +80,7 @@ Put screenshots in `src/assets/projects/` and reference them from the Markdown, 
 3. Add `PUBLIC_WEB3FORMS_KEY` under Settings → Environment Variables.
 4. (Optional) Add a custom domain under Settings → Domains.
 
-The site URL used for canonical links, the sitemap and social previews is detected from Vercel automatically. On any other host, set `SITE_URL` (e.g. `https://matthewoluwajuwon.dev`).
+The site URL used for canonical links, the sitemap and social previews is `PRODUCTION_URL` in `astro.config.mjs` (`https://matthewoluwajuwon.site`). Every Vercel or Netlify build uses it, so change it there if the domain changes. A `SITE_URL` environment variable overrides it.
 
 Netlify and Cloudflare Pages also work: build command `npm run build`, output directory `dist`.
 
