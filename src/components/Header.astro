@@ -84,7 +84,14 @@ const isCurrent = (href: string) => href === '/blog/' && path.startsWith('/blog'
     background: var(--header-bg);
     border-bottom: 1px solid var(--border);
     backdrop-filter: saturate(180%) blur(12px);
-    -webkit-backdrop-filter: saturate(180%) blur(12px);
+  }
+
+  /* Safari before 18 only knows the prefixed property. It lives in its own rule because the CSS minifier
+     merges the two when they sit together and keeps just one, which loses the blur in some browsers. */
+  @supports not (backdrop-filter: blur(1px)) {
+    .site-header {
+      -webkit-backdrop-filter: saturate(180%) blur(12px);
+    }
   }
 
   .header-inner {
