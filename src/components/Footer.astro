@@ -1,0 +1,65 @@
+---
+import { site } from '../data/site';
+import { getPosts } from '../lib/content';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+const hasPosts = (await getPosts({ includeDrafts: false })).length > 0;
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="footer-copy">© {year} {site.fullName}</p>
+    <ul class="footer-links" role="list">
+      <li>
+        <a class="icon-btn" href={site.socials.github} rel="me noopener" target="_blank">
+          <Icon name="github" label="GitHub" />
+        </a>
+      </li>
+      <li>
+        <a class="icon-btn" href={site.socials.linkedin} rel="me noopener" target="_blank">
+          <Icon name="linkedin" label="LinkedIn" />
+        </a>
+      </li>
+      <li>
+        <a class="icon-btn" href={`mailto:${site.email}`}>
+          <Icon name="mail" label="Email" />
+        </a>
+      </li>
+      {
+        hasPosts && (
+          <li>
+            <a class="icon-btn" href="/rss.xml">
+              <Icon name="rss" label="RSS feed" />
+            </a>
+          </li>
+        )
+      }
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .footer-copy {
+    font-size: 0.9rem;
+    color: var(--text-faint);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 0.5rem;
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+import { certifications, education, skills } from '../../data/skills';
+---
+
+<section id="skills" class="section" aria-labelledby="skills-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Skills</p>
+      <h2 id="skills-title" class="section-title">Full-stack, AI and cloud</h2>
+    </div>
+
+    <div class="skills-grid">
+      {
+        skills.map((group) => (
+          <div class="skill-group">
+            <h3 class="skill-name">{group.name}</h3>
+            <ul class="tags" role="list">
+              {group.items.map((item) => (
+                <li class="tag">{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="credentials">
+      <div>
+        <h3 class="credentials-title">Education</h3>
+        <p class="school">{education.school}</p>
+        <ul class="credential-list" role="list">
+          {
+            education.awards.map((award) => (
+              <li>
+                {award.title} <span>{award.detail}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h3 class="credentials-title">Certifications</h3>
+        <ul class="credential-list" role="list">
+          {
+            certifications.map((cert) => (
+              <li>
+                {cert.title} <span>{cert.detail}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    gap: 2rem 2.5rem;
+  }
+
+  .skill-name {
+    margin-bottom: 0.75rem;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+  }
+
+  .tag {
+    font-size: 0.85rem;
+    color: var(--text);
+    background: var(--bg-elev);
+  }
+
+  .credentials {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 2.5rem;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .credentials-title {
+    margin-bottom: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .school {
+    font-weight: 650;
+  }
+
+  .credential-list {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+    color: var(--text-muted);
+  }
+
+  .credential-list span {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  .credential-list span::before {
+    content: '· ';
+  }
+
+  @media (max-width: 44rem) {
+    .credentials {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

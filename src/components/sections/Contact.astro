@@ -1,0 +1,653 @@
+---
+import { PUBLIC_WEB3FORMS_KEY } from 'astro:env/client';
+import { site } from '../../data/site';
+import Icon from '../Icon.astro';
+
+const formEnabled = Boolean(PUBLIC_WEB3FORMS_KEY);
+const showSetupNote = !formEnabled && import.meta.env.DEV;
+const thanksUrl = new URL('/thanks/', Astro.site).href;
+const [emailUser, emailDomain] = site.email.split('@');
+
+const links = [
+  { label: 'LinkedIn', value: "Let's connect", href: site.socials.linkedin, icon: 'linkedin', external: true },
+  { label: 'GitHub', value: 'See my code', href: site.socials.github, icon: 'github', external: true },
+  { label: 'CV', value: 'Download PDF', href: site.cv, icon: 'file-text', external: false },
+] as const;
+---
+
+<section id="contact" class="section" aria-labelledby="contact-title">
+  <div class="container">
+    <div class:list={['contact-panel', { 'has-side': formEnabled || showSetupNote }]}>
+      <div class="contact-main">
+        <p class="contact-status">
+          <span class="pulse" aria-hidden="true"></span>
+          Open to senior full-stack roles
+        </p>
+
+        <h2 id="contact-title" class="contact-title">
+          Have a role in mind? <span>Let's talk.</span>
+        </h2>
+        <p class="contact-lead">
+          I'm open to senior full-stack roles, contract or full-time, remote or with relocation. If you're hiring, or just
+          want to talk about fintech or AI products, send me a message.
+        </p>
+
+        <ul class="contact-facts" role="list">
+          <li><Icon name="map-pin" size={16} /> {site.location}</li>
+          <li><Icon name="globe" size={16} /> Remote or relocation</li>
+          <li><Icon name="briefcase" size={16} /> Contract or full-time</li>
+        </ul>
+
+        <ul class="contact-tiles" role="list">
+          <li class="tile tile-email">
+            <span class="tile-icon"><Icon name="mail" size={20} /></span>
+            <span class="tile-text">
+              <span class="tile-label">Email</span>
+              {/* Break before the @ on narrow screens instead of mid-name. */}
+              <a class="tile-value tile-link" href={`mailto:${site.email}`}>{emailUser}<wbr />@{emailDomain}</a>
+            </span>
+            <button class="icon-btn copy-btn" type="button" data-copy={site.email} aria-label="Copy email address">
+              <Icon name="copy" size={16} class="icon-copy" />
+              <Icon name="check" size={16} class="icon-check" />
+            </button>
+            <span class="copy-status visually-hidden" role="status" aria-live="polite"></span>
+          </li>
+          {
+            links.map((link) => (
+              <li class="tile">
+                <span class="tile-icon">
+                  <Icon name={link.icon} size={20} />
+                </span>
+                <span class="tile-text">
+                  <span class="tile-label">{link.label}</span>
+                  <a
+                    class="tile-value tile-link"
+                    href={link.href}
+                    {...(link.external ? { rel: 'me noopener', target: '_blank' } : { download: true })}
+                  >
+                    {link.value}
+                  </a>
+                </span>
+                <Icon name={link.external ? 'arrow-up-right' : 'download'} size={16} class="tile-arrow" />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      {
+        formEnabled && (
+          <form class="contact-form" action="https://api.web3forms.com/submit" method="POST" data-contact-form>
+            <div class="form-head">
+              <h3 class="form-title">Send a message</h3>
+              <p class="form-sub">It comes straight to my inbox, and I'll reply by email.</p>
+            </div>
+
+            <input type="hidden" name="access_key" value={PUBLIC_WEB3FORMS_KEY} />
+            <input type="hidden" name="subject" value="New message from your portfolio" />
+            <input type="hidden" name="from_name" value="Portfolio contact form" />
+            <input type="hidden" name="redirect" value={thanksUrl} />
+            <input
+              type="checkbox"
+              name="botcheck"
+              class="visually-hidden"
+              tabindex="-1"
+              autocomplete="off"
+              aria-hidden="true"
+            />
+
+            <div class="field-row">
+              <div class="field">
+                <label for="contact-name">Name</label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="Your name"
+                  required
+                  maxlength="120"
+                />
+              </div>
+              <div class="field">
+                <label for="contact-email">Email</label>
+                <input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="you@company.com"
+                  required
+                  maxlength="200"
+                />
+              </div>
+            </div>
+            <div class="field">
+              <label for="contact-message">Message</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows="5"
+                placeholder="Tell me about the role or project…"
+                required
+                maxlength="5000"
+              ></textarea>
+            </div>
+
+            <button class="btn btn-primary submit" type="submit">
+              Send message <Icon name="send" size={16} class="submit-icon" />
+            </button>
+            <p class="form-status" role="status" aria-live="polite" data-status></p>
+          </form>
+        )
+      }
+
+      {
+        showSetupNote && (
+          <div class="form-setup">
+            <p>
+              <strong>Contact form is off.</strong> Add <code>PUBLIC_WEB3FORMS_KEY</code> to <code>.env</code> to turn it
+              on (see README). Until then, visitors see the email and links. This note only shows in development.
+            </p>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ---------- Panel: deep green, with the hero's grid pattern and a soft glow ---------- */
+
+  .contact-panel {
+    --panel-text: #ffffff;
+    --panel-muted: rgb(255 255 255 / 0.76);
+    --panel-line: rgb(255 255 255 / 0.14);
+    --panel-tint: rgb(255 255 255 / 0.06);
+    --panel-mint: #9fe3c5;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+    border: 1px solid rgb(255 255 255 / 0.06);
+    border-radius: 24px;
+    color: var(--panel-text);
+    background:
+      radial-gradient(42rem 26rem at 100% 0%, rgb(46 148 112 / 0.42), transparent 65%),
+      radial-gradient(32rem 22rem at 0% 100%, rgb(2 32 24 / 0.55), transparent 70%),
+      linear-gradient(140deg, #075a44 0%, #054332 55%, #043226 100%);
+    box-shadow: 0 32px 64px -32px rgb(4 50 38 / 0.6);
+  }
+
+  .contact-panel.has-side {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 27rem);
+  }
+
+  .contact-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+    background-position: -1px -1px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 90% at 15% 10%, #000 10%, transparent 70%);
+    mask-image: radial-gradient(ellipse 80% 90% at 15% 10%, #000 10%, transparent 70%);
+  }
+
+  .contact-main :focus-visible {
+    outline-color: var(--panel-mint);
+  }
+
+  /* ---------- Intro ---------- */
+
+  .contact-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0.85rem 0.35rem 0.7rem;
+    border: 1px solid var(--panel-line);
+    border-radius: 999px;
+    background: var(--panel-tint);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--panel-muted);
+  }
+
+  .pulse {
+    position: relative;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--panel-mint);
+  }
+
+  .pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--panel-mint);
+    opacity: 0;
+  }
+
+  .contact-title {
+    margin-top: 1.25rem;
+    font-size: clamp(1.9rem, 4.2vw, 2.85rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--panel-text);
+  }
+
+  .contact-title span {
+    display: block;
+    color: var(--panel-mint);
+  }
+
+  .contact-lead {
+    max-width: 36rem;
+    margin-top: 1rem;
+    font-size: 1.0625rem;
+    color: var(--panel-muted);
+  }
+
+  .contact-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    margin-top: 1.4rem;
+    font-size: 0.9rem;
+    color: var(--panel-muted);
+  }
+
+  .contact-facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .contact-facts :global(.icon) {
+    color: var(--panel-mint);
+  }
+
+  /* ---------- Contact tiles ---------- */
+
+  .contact-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1rem;
+    border: 1px solid var(--panel-line);
+    border-radius: 14px;
+    background: var(--panel-tint);
+    transition:
+      transform 0.2s ease,
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .tile:hover,
+  .tile:focus-within {
+    background: rgb(255 255 255 / 0.1);
+    border-color: rgb(255 255 255 / 0.26);
+    transform: translateY(-2px);
+  }
+
+  .tile-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    border-radius: 10px;
+    background: rgb(255 255 255 / 0.1);
+    color: var(--panel-mint);
+  }
+
+  .tile-text {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+  }
+
+  .tile-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--panel-muted);
+  }
+
+  .tile-value {
+    font-weight: 600;
+    color: var(--panel-text);
+  }
+
+  /* The link covers the whole tile, so the tile is one big target. */
+  .tile-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  /* Focus ring around the whole tile rather than the link text. */
+  .tile-link:focus-visible {
+    outline: none;
+  }
+
+  .tile-link:focus-visible::after {
+    outline: 2px solid var(--panel-mint);
+    outline-offset: 3px;
+  }
+
+  .tile :global(.tile-arrow) {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    color: var(--panel-muted);
+    transition:
+      transform 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .tile:hover :global(.tile-arrow) {
+    color: var(--panel-text);
+    transform: translate(2px, -2px);
+  }
+
+  .tile-email {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .tile-email .tile-text {
+    flex: 1;
+  }
+
+  .tile-email .tile-value {
+    font-size: clamp(1rem, 1.9vw, 1.2rem);
+    overflow-wrap: anywhere;
+  }
+
+  /* Sits above the tile's link so it can be clicked on its own. */
+  .copy-btn {
+    position: relative;
+    z-index: 1;
+    border-color: var(--panel-line);
+    background: rgb(255 255 255 / 0.08);
+    color: var(--panel-text);
+  }
+
+  .copy-btn:hover {
+    border-color: rgb(255 255 255 / 0.35);
+    background: rgb(255 255 255 / 0.16);
+    color: var(--panel-text);
+  }
+
+  .copy-btn :global(.icon-check),
+  .copy-btn.copied :global(.icon-copy) {
+    display: none;
+  }
+
+  .copy-btn.copied :global(.icon-check) {
+    display: block;
+    color: var(--panel-mint);
+  }
+
+  /* ---------- Form card ---------- */
+
+  .contact-form {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.25rem, 3vw, 1.85rem);
+    border-radius: 18px;
+    background: var(--bg-elev);
+    color: var(--text);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.06) inset,
+      0 28px 56px -24px rgb(0 0 0 / 0.5);
+  }
+
+  .form-title {
+    font-size: 1.25rem;
+  }
+
+  .form-sub {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--bg);
+    line-height: 1.5;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--text-faint);
+    opacity: 0.8;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--accent-ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  .submit {
+    width: 100%;
+    padding-block: 0.85rem;
+  }
+
+  .submit :global(.submit-icon) {
+    transition: transform 0.2s ease;
+  }
+
+  .submit:hover :global(.submit-icon) {
+    transform: translate(2px, -2px);
+  }
+
+  .submit:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+
+  .form-status:empty {
+    display: none;
+  }
+
+  .form-status {
+    font-size: 0.925rem;
+  }
+
+  .form-status[data-state='success'] {
+    color: var(--success);
+  }
+
+  .form-status[data-state='error'] {
+    color: var(--danger);
+  }
+
+  .form-setup {
+    padding: 1.5rem;
+    border: 1px dashed rgb(255 255 255 / 0.35);
+    border-radius: 18px;
+    font-size: 0.925rem;
+    color: var(--panel-muted);
+  }
+
+  .form-setup code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+
+  /* ---------- Motion (skipped for visitors who ask for reduced motion) ---------- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse::after {
+      animation: contact-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+  }
+
+  @keyframes contact-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.75;
+    }
+    80%,
+    100% {
+      transform: scale(2.8);
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Smaller screens ---------- */
+
+  @media (max-width: 64rem) {
+    .contact-panel.has-side {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .contact-panel {
+      padding: 1.25rem;
+      border-radius: 20px;
+    }
+
+    /* Room for the address: the EMAIL label already says what it is. */
+    .tile-email .tile-icon {
+      display: none;
+    }
+
+    .tile-email .tile-value {
+      font-size: 1.05rem;
+    }
+
+    .contact-tiles {
+      grid-template-columns: 1fr;
+    }
+
+    .tile {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .tile :global(.tile-arrow) {
+      top: 50%;
+      margin-top: -8px;
+    }
+
+    .tile:hover :global(.tile-arrow) {
+      transform: translate(2px, -2px);
+    }
+
+    .field-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  // Copy email to clipboard
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const status = button.parentElement?.querySelector('[role="status"]');
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? '');
+        button.classList.add('copied');
+        if (status) status.textContent = 'Email address copied';
+        setTimeout(() => {
+          button.classList.remove('copied');
+          if (status) status.textContent = '';
+        }, 2000);
+      } catch {
+        window.location.href = `mailto:${button.dataset.copy}`;
+      }
+    });
+  });
+
+  // Send the contact form without leaving the page. Without JS it posts normally and redirects to /thanks/.
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      status.dataset.state = 'pending';
+      status.textContent = 'Sending…';
+
+      const data = Object.fromEntries(new FormData(form));
+      delete data.redirect;
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(data),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) throw new Error(result.message ?? 'Request failed');
+
+        form.reset();
+        status.dataset.state = 'success';
+        status.textContent = "Thanks, your message has been sent. I'll get back to you soon.";
+      } catch {
+        status.dataset.state = 'error';
+        status.textContent = 'Sorry, the message could not be sent. Please email me directly instead.';
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+</script>

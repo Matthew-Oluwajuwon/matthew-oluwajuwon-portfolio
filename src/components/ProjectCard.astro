@@ -1,0 +1,190 @@
+---
+import type { Project } from '../lib/content';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: Project;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { project, headingLevel: Heading = 'h3' } = Astro.props;
+const { title, summary, company, period, tags, metrics, caseStudy, links } = project.data;
+const href = caseStudy ? `/projects/${project.id}/` : (links.live ?? links.repo);
+const isExternal = !caseStudy && Boolean(href);
+const meta = [company, period].filter(Boolean).join(' · ');
+---
+
+<article class:list={['project card', { 'is-link': href, compact: !caseStudy }]}>
+  <p class="project-meta">{meta}</p>
+  <Heading class="project-title">
+    {
+      href ? (
+        <a
+          href={href}
+          class="project-link"
+          data-astro-prefetch={caseStudy ? true : undefined}
+          target={isExternal ? '_blank' : undefined}
+          rel={isExternal ? 'noopener' : undefined}
+        >
+          {title}
+        </a>
+      ) : (
+        title
+      )
+    }
+  </Heading>
+  <p class="project-summary">{summary}</p>
+
+  {
+    metrics.length > 0 && (
+      <dl class="project-metrics">
+        {metrics.map((metric) => (
+          <div>
+            <dt>{metric.label}</dt>
+            <dd>{metric.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+
+  {
+    tags.length > 0 && (
+      <ul class="tags project-tags" role="list">
+        {tags.slice(0, 6).map((tag) => (
+          <li class="tag">{tag}</li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    href && (
+      <p class="project-cta" aria-hidden="true">
+        {caseStudy ? 'Read case study' : links.live ? 'Visit site' : 'View code'}
+        <Icon name={caseStudy ? 'arrow-right' : 'arrow-up-right'} size={16} />
+      </p>
+    )
+  }
+</article>
+
+<style>
+  .project {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.4rem, 3vw, 1.85rem);
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .project.compact {
+    padding: 1.25rem 1.35rem;
+  }
+
+  .compact .project-title {
+    margin-top: 0.4rem;
+    font-size: 1.1rem;
+  }
+
+  .compact .project-summary {
+    margin-top: 0.35rem;
+    font-size: 0.95rem;
+  }
+
+  .compact .project-cta {
+    padding-top: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .project.is-link:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .project:focus-within {
+    border-color: var(--accent-ink);
+  }
+
+  .project-meta {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-faint);
+  }
+
+  .project-title {
+    margin-top: 0.6rem;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+  }
+
+  /* Make the whole card clickable while keeping one accessible link. */
+  .project-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .project-link:focus-visible {
+    outline: none;
+  }
+
+  .project-summary {
+    margin-top: 0.6rem;
+    color: var(--text-muted);
+  }
+
+  .project-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 1rem 1.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .project-metrics div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.15rem;
+  }
+
+  .project-metrics dd {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--accent-ink);
+  }
+
+  .project-metrics dt {
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--text-faint);
+  }
+
+  .project-tags {
+    margin-top: 1.25rem;
+  }
+
+  .project-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: auto;
+    padding-top: 1.25rem;
+    font-size: 0.925rem;
+    font-weight: 600;
+    color: var(--accent-ink);
+  }
+
+  .project-cta :global(svg) {
+    transition: transform 0.2s ease;
+  }
+
+  .project:hover .project-cta :global(svg) {
+    transform: translateX(3px);
+  }
+</style>

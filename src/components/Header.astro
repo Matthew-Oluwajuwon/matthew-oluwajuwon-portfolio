@@ -1,0 +1,248 @@
+---
+import { site } from '../data/site';
+import { getPosts } from '../lib/content';
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const posts = await getPosts();
+
+const links = [
+  { href: '/#about', label: 'About' },
+  { href: '/#experience', label: 'Experience' },
+  { href: '/#projects', label: 'Projects' },
+  ...(posts.length > 0 ? [{ href: '/blog/', label: 'Writing' }] : []),
+  { href: '/#contact', label: 'Contact' },
+];
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => href === '/blog/' && path.startsWith('/blog');
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="/" class="brand">
+      <span class="brand-mark" aria-hidden="true">{site.initials}</span>
+      <span class="brand-name">{site.name}</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Main">
+      <ul role="list">
+        {
+          links.map((link) => (
+            <li>
+              <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <ThemeToggle />
+      <a class="btn btn-primary btn-sm cv-btn" href={site.cv} download>
+        <Icon name="download" size={16} />
+        <span>CV</span>
+      </a>
+      <button class="icon-btn menu-btn" type="button" popovertarget="mobile-nav" aria-label="Open menu">
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="nav-mobile card" popover aria-label="Main (mobile)">
+    <div class="nav-mobile-head">
+      <span class="nav-mobile-title">Menu</span>
+      <button class="icon-btn" type="button" popovertarget="mobile-nav" popovertargetaction="hide" aria-label="Close menu">
+        <Icon name="x" />
+      </button>
+    </div>
+    <ul role="list">
+      {
+        links.map((link) => (
+          <li>
+            <a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="btn btn-primary" href={site.cv} download>
+      <Icon name="download" size={16} /> Download CV
+    </a>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+  }
+
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .nav-desktop ul {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .nav-desktop a {
+    display: block;
+    padding: 0.45rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.925rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .nav-desktop a:hover,
+  .nav-desktop a[aria-current='page'] {
+    color: var(--text);
+    background: var(--bg-subtle);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .menu-btn {
+    display: none;
+  }
+
+  /* Mobile menu (native popover: no JavaScript needed to open or close it) */
+  .nav-mobile {
+    position: fixed;
+    inset: calc(var(--header-h) - 0.25rem) 1rem auto auto;
+    width: min(18rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 0.75rem;
+    color: var(--text);
+    box-shadow: var(--shadow-md);
+  }
+
+  .nav-mobile::backdrop {
+    background: rgb(0 0 0 / 0.2);
+  }
+
+  .nav-mobile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 0 0.5rem 0.5rem;
+  }
+
+  .nav-mobile-title {
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+  }
+
+  .nav-mobile ul {
+    margin-bottom: 0.75rem;
+  }
+
+  .nav-mobile li a {
+    display: block;
+    padding: 0.65rem 0.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+  }
+
+  .nav-mobile li a:hover,
+  .nav-mobile li a[aria-current='page'] {
+    background: var(--bg-subtle);
+  }
+
+  .nav-mobile .btn {
+    width: 100%;
+  }
+
+  @media (max-width: 52rem) {
+    .nav-desktop,
+    .cv-btn {
+      display: none;
+    }
+
+    .menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  /* Browsers without the Popover API (Safari before 17, older Chrome and Firefox) would show the
+     menu permanently; there it stays hidden until the script below opens it. */
+  @supports not selector(:popover-open) {
+    .nav-mobile:not(.is-open) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 24rem) {
+    .brand-name {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const menu = document.getElementById('mobile-nav');
+  const nativePopover = 'popover' in HTMLElement.prototype;
+
+  const close = () => (nativePopover ? menu?.hidePopover() : menu?.classList.remove('is-open'));
+
+  // Close the mobile menu after following an in-page link.
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('a')) close();
+  });
+
+  // Fallback for browsers without the Popover API: toggle a class instead.
+  if (menu && !nativePopover) {
+    document.querySelectorAll('[popovertarget="mobile-nav"]').forEach((button) =>
+      button.addEventListener('click', () => {
+        const hide = button.getAttribute('popovertargetaction') === 'hide';
+        menu.classList.toggle('is-open', hide ? false : !menu.classList.contains('is-open'));
+      }),
+    );
+  }
+</script>

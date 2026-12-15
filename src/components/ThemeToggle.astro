@@ -1,0 +1,70 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button class="icon-btn theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" data-theme-toggle>
+  <Icon name="moon" class="icon-moon" />
+  <Icon name="sun" class="icon-sun" />
+</button>
+
+<style>
+  /* Hidden until JS runs, because it can't work without it. */
+  .theme-toggle {
+    display: none;
+  }
+
+  :global(.js) .theme-toggle {
+    display: inline-flex;
+  }
+
+  .theme-toggle :global(.icon-sun) {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .theme-toggle :global(.icon-sun) {
+    display: block;
+  }
+
+  :global([data-theme='dark']) .theme-toggle :global(.icon-moon) {
+    display: none;
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+
+  const sync = () => {
+    const dark = root.dataset.theme === 'dark';
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(dark)));
+  };
+
+  const setTheme = (theme: 'light' | 'dark', persist: boolean) => {
+    root.dataset.theme = theme;
+    if (persist) {
+      try {
+        localStorage.setItem('theme', theme);
+      } catch {
+        /* storage unavailable (private mode); the choice lasts for this page only */
+      }
+    }
+    sync();
+  };
+
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true)),
+  );
+
+  // Follow system changes until the visitor picks a theme themselves.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem('theme');
+    } catch {
+      /* ignore */
+    }
+    if (!stored) setTheme(event.matches ? 'dark' : 'light', false);
+  });
+
+  sync();
+</script>

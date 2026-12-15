@@ -1,0 +1,40 @@
+---
+import About from '../components/sections/About.astro';
+import Contact from '../components/sections/Contact.astro';
+import Experience from '../components/sections/Experience.astro';
+import Hero from '../components/sections/Hero.astro';
+import HowIWork from '../components/sections/HowIWork.astro';
+import Projects from '../components/sections/Projects.astro';
+import Skills from '../components/sections/Skills.astro';
+import Stats from '../components/sections/Stats.astro';
+import Writing from '../components/sections/Writing.astro';
+import { site } from '../data/site';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.fullName,
+  alternateName: site.name,
+  jobTitle: site.role,
+  description: site.description,
+  url: Astro.site?.href,
+  image: new URL('/og.png', Astro.site).href,
+  email: `mailto:${site.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Lagos', addressCountry: 'NG' },
+  sameAs: [site.socials.github, site.socials.linkedin],
+  knowsAbout: ['React', 'TypeScript', 'Next.js', 'Node.js', 'NestJS', 'LLM applications', 'RAG', 'Fintech'],
+};
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <Hero />
+  <Stats />
+  <About />
+  <Experience />
+  <Projects />
+  <HowIWork />
+  <Skills />
+  <Writing />
+  <Contact />
+</BaseLayout>

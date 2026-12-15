@@ -1,0 +1,80 @@
+---
+import { formatDate, readingTime, type Post } from '../lib/content';
+
+interface Props {
+  posts: Post[];
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { posts, headingLevel: Heading = 'h3' } = Astro.props;
+---
+
+<ol class="posts" role="list">
+  {
+    posts.map((post) => (
+      <li class="post">
+        <p class="post-meta">
+          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+          <span aria-hidden="true">·</span>
+          <span>{readingTime(post.body)}</span>
+          {post.data.draft && <span class="badge badge-warn">Draft</span>}
+        </p>
+        <Heading class="post-title">
+          <a href={`/blog/${post.id}/`} data-astro-prefetch>
+            {post.data.title}
+          </a>
+        </Heading>
+        <p class="post-description">{post.data.description}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .posts {
+    display: grid;
+  }
+
+  .post {
+    position: relative;
+    padding-block: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .post:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-faint);
+  }
+
+  .post-title {
+    margin-top: 0.4rem;
+    font-size: 1.2rem;
+    letter-spacing: -0.015em;
+  }
+
+  .post-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .post:hover .post-title a {
+    color: var(--accent-ink);
+  }
+
+  .post-description {
+    margin-top: 0.35rem;
+    max-width: 42rem;
+    color: var(--text-muted);
+  }
+</style>

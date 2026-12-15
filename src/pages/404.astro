@@ -1,0 +1,30 @@
+---
+import Icon from '../components/Icon.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page not found" noindex>
+  <section class="not-found">
+    <div class="container container-narrow">
+      <p class="eyebrow">404</p>
+      <h1>This page doesn't exist</h1>
+      <p>The link may be broken, or the page may have moved.</p>
+      <a class="btn btn-primary" href="/"><Icon name="arrow-left" size={16} /> Back to home</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: clamp(5rem, 15vw, 9rem);
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+  }
+
+  p:not(.eyebrow) {
+    margin: 1rem 0 2rem;
+    color: var(--text-muted);
+  }
+</style>

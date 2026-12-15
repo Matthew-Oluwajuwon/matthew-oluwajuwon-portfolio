@@ -1,0 +1,284 @@
+---
+import { render } from 'astro:content';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getProjects, type Project } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const projects = (await getProjects()).filter((project) => project.data.caseStudy);
+  return projects.map((project, index) => ({
+    params: { id: project.id },
+    props: { project, next: projects[(index + 1) % projects.length] },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: Project;
+}
+
+const { project, next } = Astro.props;
+const { title, summary, company, role, period, tags, metrics, links } = project.data;
+const { Content } = await render(project);
+---
+
+<BaseLayout title={title} description={summary} type="article">
+  <article class="case-study">
+    <header class="cs-header">
+      <div class="container container-narrow">
+        <a class="back link" href="/#projects">
+          <Icon name="arrow-left" size={16} /> All projects
+        </a>
+        <p class="eyebrow">Case study</p>
+        <h1 class="cs-title">{title}</h1>
+        <p class="cs-summary">{summary}</p>
+
+        <dl class="cs-facts">
+          {
+            role && (
+              <div>
+                <dt>Role</dt>
+                <dd>{role}</dd>
+              </div>
+            )
+          }
+          {
+            company && (
+              <div>
+                <dt>Company</dt>
+                <dd>{company}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Timeline</dt>
+            <dd>{period}</dd>
+          </div>
+        </dl>
+
+        {
+          metrics.length > 0 && (
+            <dl class="cs-metrics card">
+              {metrics.map((metric) => (
+                <div>
+                  <dt>{metric.label}</dt>
+                  <dd>{metric.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )
+        }
+
+        {
+          (links.live || links.repo) && (
+            <p class="cs-links">
+              {links.live && (
+                <a class="btn btn-primary btn-sm" href={links.live} target="_blank" rel="noopener">
+                  Visit live site <Icon name="arrow-up-right" size={15} />
+                </a>
+              )}
+              {links.repo && (
+                <a class="btn btn-secondary btn-sm" href={links.repo} target="_blank" rel="noopener">
+                  <Icon name="github" size={15} /> Source code
+                </a>
+              )}
+            </p>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container container-narrow">
+      <div class="prose">
+        <Content />
+      </div>
+
+      <section class="cs-stack" aria-labelledby="stack-title">
+        <h2 id="stack-title">Stack & focus areas</h2>
+        <ul class="tags" role="list">
+          {tags.map((tag) => <li class="tag">{tag}</li>)}
+        </ul>
+      </section>
+
+      <nav class="cs-footer" aria-label="More">
+        {
+          next.id !== project.id && (
+            <a class="next card" href={`/projects/${next.id}/`} data-astro-prefetch>
+              <span class="next-label">Next case study</span>
+              <span class="next-title">
+                {next.data.title} <Icon name="arrow-right" size={18} />
+              </span>
+            </a>
+          )
+        }
+        <div class="cta card">
+          <p>Hiring for a role like this?</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary btn-sm" href="/#contact">Get in touch</a>
+            <a class="btn btn-secondary btn-sm" href={site.cv} download>
+              <Icon name="download" size={15} /> CV
+            </a>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .case-study {
+    padding-bottom: clamp(4rem, 8vw, 6rem);
+  }
+
+  .cs-header {
+    padding-block: clamp(2.5rem, 6vw, 4rem) clamp(2rem, 5vw, 3rem);
+    margin-bottom: clamp(1rem, 3vw, 2rem);
+    background: radial-gradient(50rem 22rem at 80% -20%, var(--accent-soft), transparent 70%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .back {
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+  }
+
+  .cs-title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: -0.03em;
+  }
+
+  .cs-summary {
+    margin-top: 1rem;
+    font-size: 1.15rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+
+  .cs-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 2rem;
+    margin-top: 2rem;
+  }
+
+  .cs-facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .cs-facts dd {
+    margin-top: 0.2rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .cs-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    margin-top: 2rem;
+    overflow: hidden;
+  }
+
+  .cs-metrics div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.3rem;
+    padding: 1.1rem 1.25rem;
+    border-left: 1px solid var(--border);
+    margin-left: -1px;
+  }
+
+  .cs-metrics dd {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--accent-ink);
+  }
+
+  .cs-metrics dt {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+
+  .cs-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  .cs-stack {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .cs-stack h2 {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
+
+  .cs-footer {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .next,
+  .cta {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1.4rem 1.5rem;
+  }
+
+  .next {
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .next:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-md);
+  }
+
+  .next-label {
+    font-size: 0.85rem;
+    color: var(--text-faint);
+  }
+
+  .next-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 650;
+    color: var(--accent-ink);
+  }
+
+  .cta p {
+    font-weight: 600;
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 36rem) {
+    .cs-facts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

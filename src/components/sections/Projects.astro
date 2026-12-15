@@ -1,0 +1,78 @@
+---
+import { getProjects } from '../../lib/content';
+import ProjectCard from '../ProjectCard.astro';
+
+const projects = await getProjects();
+const featured = projects.filter((project) => project.data.caseStudy);
+const more = projects.filter((project) => !project.data.caseStudy);
+---
+
+<section id="projects" class="section" aria-labelledby="projects-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Selected work</p>
+      <h2 id="projects-title" class="section-title">Projects and case studies</h2>
+      <p class="section-intro">What I built, how, and what it changed.</p>
+    </div>
+
+    <ul class="projects-grid" role="list">
+      {
+        featured.map((project) => (
+          <li>
+            <ProjectCard project={project} />
+          </li>
+        ))
+      }
+    </ul>
+
+    {
+      more.length > 0 && (
+        <>
+          <h3 class="more-title">Selected earlier products</h3>
+          <ul class="projects-grid projects-grid-small" role="list">
+            {more.map((project) => (
+              <li>
+                <ProjectCard project={project} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .projects-grid > li {
+    display: grid;
+  }
+
+  .projects-grid-small {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .more-title {
+    margin: 3rem 0 1.25rem;
+    font-size: 1rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 64rem) {
+    .projects-grid-small {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 50rem) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

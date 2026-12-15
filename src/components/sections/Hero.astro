@@ -1,0 +1,336 @@
+---
+import { site } from '../../data/site';
+import Avatar from '../Avatar.astro';
+import Icon from '../Icon.astro';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <ul class="badges" role="list">
+        <li class="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          {site.availability}
+        </li>
+        <li class="status">{site.engagement}</li>
+      </ul>
+
+      <h1 id="hero-title" class="hero-title">
+        {site.name}{' '}
+        <span class="hero-role">{site.role}</span>
+      </h1>
+      <p class="hero-tagline">{site.tagline}</p>
+
+      <p class="hero-lead">
+        I build <strong>fintech and AI-powered products end to end</strong>: React, Next.js and TypeScript on the front
+        end, Node.js and NestJS on the back end, for some of Nigeria's largest banks and payment companies. On contract, I
+        lead an engineering team with an <strong>AI-first workflow</strong> and{' '}
+        <strong>quality gates on every pull request</strong>.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#projects">
+          View my work <Icon name="arrow-right" size={16} />
+        </a>
+        <a class="btn btn-secondary" href={site.cv} download>
+          <Icon name="download" size={16} /> Download CV
+        </a>
+      </div>
+
+      <ul class="hero-meta" role="list">
+        <li>
+          <Icon name="map-pin" size={16} />
+          {site.location}
+        </li>
+        <li>
+          <a href={site.socials.github} rel="me noopener" target="_blank"><Icon name="github" size={16} /> GitHub</a>
+        </li>
+        <li>
+          <a href={site.socials.linkedin} rel="me noopener" target="_blank">
+            <Icon name="linkedin" size={16} /> LinkedIn
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${site.email}`}><Icon name="mail" size={16} /> Email</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="hero-avatar">
+      <div class="avatar-halo">
+        <span class="halo-ring" aria-hidden="true"></span>
+        <Avatar widths={[180, 360, 520, 680]} sizes="(max-width: 48rem) 176px, (max-width: 82rem) 26vw, 340px" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    padding-block: clamp(3.5rem, 10vw, 7rem) clamp(3rem, 7vw, 5rem);
+    background: radial-gradient(55rem 28rem at 85% -10%, var(--accent-soft), transparent 70%);
+    overflow-x: clip; /* the photo glow must never cause sideways scrolling */
+  }
+
+  /* Background pattern: a fine grid, strongest behind the photo, fading out towards the text and the bottom edge. */
+  .hero::before {
+    --hero-line: color-mix(in srgb, var(--border-strong) 75%, transparent);
+    --hero-fade: radial-gradient(ellipse 65% 90% at 82% 30%, #000 15%, transparent 75%);
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--hero-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--hero-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    background-position: center -1px; /* keep the first line off the header border */
+    -webkit-mask-image: var(--hero-fade);
+    mask-image: var(--hero-fade);
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: clamp(2rem, 6vw, 5rem);
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-elev);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent);
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 6.5vw, 4.25rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  .hero-role {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: clamp(1.35rem, 3vw, 1.85rem);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+    color: var(--accent-ink);
+  }
+
+  .status:has(.status-dot) {
+    padding-left: 0.65rem;
+  }
+
+  .hero-tagline {
+    margin-top: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    letter-spacing: 0.01em;
+    color: var(--text-faint);
+  }
+
+  .hero-lead {
+    max-width: 38rem;
+    margin-top: 1.25rem;
+    font-size: clamp(1.05rem, 1.6vw, 1.175rem);
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+
+  .hero-lead strong {
+    color: var(--text);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin-top: 2rem;
+    font-size: 0.9rem;
+    color: var(--text-faint);
+  }
+
+  .hero-meta li,
+  .hero-meta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .hero-meta a {
+    color: var(--text-muted);
+    transition: color 0.15s ease;
+  }
+
+  .hero-meta a:hover {
+    color: var(--accent-ink);
+  }
+
+  .hero-avatar {
+    --avatar-size: clamp(220px, 26vw, 340px);
+    --halo-gap: 8px; /* space between the photo and the ring */
+    --halo-ring: 3px; /* ring thickness */
+  }
+
+  /* --- Animated halo: a soft glow behind the photo and a ring with a gradient arc travelling around it. --- */
+
+  .avatar-halo {
+    position: relative;
+    isolation: isolate;
+    width: fit-content;
+    border-radius: 50%;
+  }
+
+  /* The ring replaces the avatar's static outline here. */
+  .avatar-halo :global(.avatar) {
+    box-shadow: none;
+  }
+
+  /* Soft glow. */
+  .avatar-halo::before {
+    content: '';
+    position: absolute;
+    inset: -14%;
+    z-index: -2;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 26%, transparent), transparent);
+    pointer-events: none;
+  }
+
+  /* Rotating layer: carries the ring and the dot at the head of its arc. */
+  .halo-ring {
+    position: absolute;
+    inset: calc(-1 * (var(--halo-gap) + var(--halo-ring)));
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  /* The ring: a faint full circle with an arc that fades in towards its head at the top. */
+  .halo-ring::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      conic-gradient(
+        transparent 0turn 0.4turn,
+        color-mix(in srgb, var(--accent-ink) 35%, transparent) 0.72turn,
+        var(--accent-ink) 1turn
+      ),
+      var(--border);
+    /* Keep only the outer band, so the gap shows the page (and the glow) through it. */
+    -webkit-mask: radial-gradient(closest-side, transparent calc(100% - var(--halo-ring)), #000 calc(100% - var(--halo-ring) + 0.5px));
+    mask: radial-gradient(closest-side, transparent calc(100% - var(--halo-ring)), #000 calc(100% - var(--halo-ring) + 0.5px));
+  }
+
+  /* The dot at the head of the arc. */
+  .halo-ring::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--halo-ring) / 2);
+    left: 50%;
+    width: calc(var(--halo-ring) * 2.6);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--accent-ink);
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--accent-ink) 18%, transparent),
+      0 0 14px 2px color-mix(in srgb, var(--accent-ink) 55%, transparent);
+    transform: translate(-50%, -50%);
+  }
+
+  /* Still for visitors who ask for reduced motion: the arc then rests at an angle. */
+  .halo-ring {
+    transform: rotate(0.62turn);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .halo-ring {
+      animation:
+        halo-in 1.2s ease-out both,
+        halo-spin 8s linear infinite;
+    }
+
+    .avatar-halo::before {
+      animation: halo-breathe 6s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes halo-spin {
+    from {
+      transform: rotate(0turn);
+    }
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes halo-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes halo-breathe {
+    from {
+      opacity: 0.55;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+  }
+
+  @media (max-width: 48rem) {
+    .hero-inner {
+      grid-template-columns: 1fr;
+    }
+
+    /* Photo sits on top on phones, so fade the pattern down from the top instead. */
+    .hero::before {
+      --hero-fade: radial-gradient(ellipse 110% 55% at 30% 0%, #000 20%, transparent 80%);
+    }
+
+    .hero-avatar {
+      order: -1;
+      --avatar-size: 176px;
+      --halo-gap: 6px;
+      --halo-ring: 2.5px;
+    }
+  }
+</style>

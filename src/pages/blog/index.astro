@@ -1,0 +1,65 @@
+---
+import Icon from '../../components/Icon.astro';
+import PostList from '../../components/PostList.astro';
+import { site } from '../../data/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts } from '../../lib/content';
+
+const posts = await getPosts();
+---
+
+<BaseLayout title="Writing" description={`Notes by ${site.name} on building AI products, fintech and engineering teams.`}>
+  <section class="blog">
+    <div class="container container-narrow">
+      <p class="eyebrow">Writing</p>
+      <h1 class="blog-title">Notes on AI products and engineering</h1>
+      <p class="blog-intro">
+        What I've learned building LLM-powered products, fintech platforms and AI-first engineering teams.
+        {
+          posts.length > 0 && (
+            <a class="link" href="/rss.xml">
+              <Icon name="rss" size={15} /> RSS
+            </a>
+          )
+        }
+      </p>
+
+      {
+        posts.length > 0 ? (
+          <PostList posts={posts} headingLevel="h2" />
+        ) : (
+          <p class="empty card">
+            The first posts are on the way. In the meantime, <a class="link" href="/#projects">read the case studies</a>.
+          </p>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .blog {
+    padding-block: clamp(3rem, 7vw, 5rem) clamp(4rem, 8vw, 6rem);
+  }
+
+  .blog-title {
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    letter-spacing: -0.03em;
+  }
+
+  .blog-intro {
+    margin: 1rem 0 3rem;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+  }
+
+  .blog-intro .link {
+    margin-left: 0.25rem;
+    font-size: 0.95rem;
+  }
+
+  .empty {
+    padding: 1.5rem;
+    color: var(--text-muted);
+  }
+</style>

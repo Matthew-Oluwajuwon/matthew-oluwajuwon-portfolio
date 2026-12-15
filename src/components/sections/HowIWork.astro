@@ -1,0 +1,125 @@
+---
+import { steps, toolkit, toolkitHighlight } from '../../data/approach';
+import { emphasize } from '../../lib/content';
+---
+
+<section id="how-i-work" class="section" aria-labelledby="how-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">How I work</p>
+      <h2 id="how-title" class="section-title">AI-first, with quality gates on every pull request</h2>
+    </div>
+
+    <ol class="steps" role="list">
+      {
+        steps.map((step, index) => (
+          <li class="step card">
+            <span class="step-number" aria-hidden="true">
+              {index + 1}
+            </span>
+            <h3>{step.title}</h3>
+            <p>{step.body}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <h3 class="toolkit-title">AI toolkit: how I deliver faster and better</h3>
+    <dl class="toolkit">
+      {
+        toolkit.map((item) => (
+          <div class="tool">
+            <dt>{item.title}</dt>
+            <dd>{item.body}</dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <p class="highlight" set:html={emphasize(toolkitHighlight)} />
+  </div>
+</section>
+
+<style>
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .step {
+    padding: 1.4rem 1.5rem 1.5rem;
+  }
+
+  .step-number {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-bottom: 0.9rem;
+    border-radius: 7px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .step h3 {
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+  }
+
+  .step p {
+    margin-top: 0.4rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+
+  .toolkit-title {
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .toolkit {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 2.5rem;
+  }
+
+  .tool dt {
+    font-weight: 650;
+    color: var(--accent-ink);
+  }
+
+  .tool dd {
+    margin-top: 0.2rem;
+    color: var(--text-muted);
+  }
+
+  .highlight {
+    margin-top: 2rem;
+    padding: 1.1rem 1.35rem;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    background: var(--accent-soft);
+    color: var(--text-muted);
+  }
+
+  .highlight :global(strong) {
+    color: var(--text);
+  }
+
+  @media (max-width: 56rem) {
+    .steps,
+    .toolkit {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

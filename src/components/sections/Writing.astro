@@ -1,0 +1,35 @@
+---
+import { getPosts } from '../../lib/content';
+import Icon from '../Icon.astro';
+import PostList from '../PostList.astro';
+
+const posts = await getPosts();
+const latest = posts.slice(0, 3);
+---
+
+{
+  latest.length > 0 && (
+    <section id="writing" class="section" aria-labelledby="writing-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Writing</p>
+          <h2 id="writing-title" class="section-title">
+            Notes on AI products and engineering
+          </h2>
+        </div>
+        <PostList posts={latest} />
+        {posts.length > latest.length && (
+          <a class="link all-posts" href="/blog/">
+            All posts <Icon name="arrow-right" size={15} />
+          </a>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .all-posts {
+    margin-top: 1.5rem;
+  }
+</style>

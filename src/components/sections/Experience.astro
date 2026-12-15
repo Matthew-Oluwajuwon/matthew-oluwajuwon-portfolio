@@ -1,0 +1,242 @@
+---
+import { earlierRoles, experience } from '../../data/experience';
+import { site } from '../../data/site';
+import { emphasize } from '../../lib/content';
+import Icon from '../Icon.astro';
+---
+
+<section id="experience" class="section" aria-labelledby="experience-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Experience</p>
+      <h2 id="experience-title" class="section-title">Where I've worked</h2>
+      <p class="section-intro">
+        Six years across banking, payments, lending and AI support.{' '}
+        <a class="link" href={site.cv} download>Download the full CV <Icon name="download" size={15} /></a>
+      </p>
+    </div>
+
+    <ol class="timeline" role="list">
+      {
+        experience.map((job) => (
+          <li class="job">
+            <p class="job-period">{job.period}</p>
+            <div class="job-body">
+              <h3 class="job-title">
+                {job.role}
+                <span class="job-company">{job.company}</span>
+              </h3>
+              <p class="job-meta">{[job.type, job.meta, job.location].filter(Boolean).join(' · ')}</p>
+
+              {job.highlights && (
+                <ul class="job-highlights">
+                  {job.highlights.map((highlight) => (
+                    <li set:html={emphasize(highlight)} />
+                  ))}
+                </ul>
+              )}
+
+              {job.groups?.map((group) => (
+                <div class="job-group">
+                  <p class="group-head">
+                    <strong>{group.name}</strong>
+                    <span>{group.description}</span>
+                  </p>
+                  <ul class="job-highlights">
+                    {group.highlights.map((highlight) => (
+                      <li set:html={emphasize(highlight)} />
+                    ))}
+                  </ul>
+                </div>
+              ))}
+
+              {job.caseStudy && (
+                <a class="link job-link" href={`/projects/${job.caseStudy}/`} data-astro-prefetch>
+                  Read the case study <Icon name="arrow-right" size={15} />
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <h3 class="earlier-title">Earlier and shorter roles</h3>
+    <ol class="earlier" role="list">
+      {
+        earlierRoles.map((role) => (
+          <li class="job earlier-role">
+            <p class="job-period">{role.period}</p>
+            <div>
+              <p class="earlier-head">
+                <strong>{role.company}</strong>
+                <span>
+                  {role.role}
+                  {role.type && `, ${role.type.toLowerCase()}`}
+                </span>
+              </p>
+              <p class="earlier-summary">
+                <span set:html={emphasize(role.summary)} />
+                {role.caseStudy && (
+                  <a class="link" href={`/projects/${role.caseStudy}/`} data-astro-prefetch>
+                    Case study <Icon name="arrow-right" size={14} />
+                  </a>
+                )}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .timeline {
+    display: grid;
+  }
+
+  .job {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 2rem;
+    padding-block: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .timeline .job:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .job-period {
+    padding-top: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  .job-title {
+    font-size: 1.2rem;
+    letter-spacing: -0.015em;
+  }
+
+  .job-company {
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .job-company::before {
+    content: ' · ';
+    color: var(--text-faint);
+  }
+
+  .job-meta {
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    color: var(--text-faint);
+  }
+
+  .job-meta:empty {
+    display: none;
+  }
+
+  .job-highlights {
+    display: grid;
+    gap: 0.5rem;
+    max-width: 44rem;
+    margin-top: 0.9rem;
+    padding-left: 1.1rem;
+    color: var(--text-muted);
+  }
+
+  .job-highlights li::marker {
+    color: var(--border-strong);
+  }
+
+  .job-highlights :global(strong) {
+    color: var(--text);
+  }
+
+  .job-group {
+    max-width: 44rem;
+    margin-top: 1.25rem;
+  }
+
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    padding: 0.35rem 0.75rem;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    background: var(--accent-soft);
+  }
+
+  .group-head span {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .job-group .job-highlights {
+    margin-top: 0.6rem;
+  }
+
+  .job-link {
+    margin-top: 1rem;
+    font-size: 0.925rem;
+  }
+
+  .earlier-title {
+    margin: 2.5rem 0 0.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .earlier-role {
+    padding-block: 1rem;
+    border-top: 0;
+  }
+
+  .earlier-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+  }
+
+  .earlier-head span {
+    font-size: 0.925rem;
+    color: var(--text-muted);
+  }
+
+  .earlier-summary {
+    max-width: 44rem;
+    margin-top: 0.2rem;
+    color: var(--text-muted);
+  }
+
+  .earlier-summary :global(strong) {
+    color: var(--text);
+  }
+
+  .earlier-summary .link {
+    margin-left: 0.4rem;
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 44rem) {
+    .job {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+  }
+</style>
