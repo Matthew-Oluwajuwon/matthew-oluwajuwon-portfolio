@@ -1,36 +1,66 @@
 ---
-title: 'What I learned building an LLM support assistant that resolves up to 40% of inquiries'
+title: 'What I learned building an LLM support assistant that resolved up to 40% of inquiries'
 description: RAG, intent routing, streaming and knowing when to hand off to a human. Notes from building Moniebot at Moniepoint.
 pubDate: 2026-12-15
 tags: [AI, LLM, RAG]
-draft: true
+draft: false
 ---
 
-_Draft outline: replace each prompt with your own words, then set `draft: false` to publish. Check with Moniepoint what you can share publicly first._
+Customer support at a fintech has two jobs that pull against each other. It has to answer people quickly, because a question about money rarely feels like it can wait. And it has to get the hard cases to a person who can actually fix them.
 
-## The problem
+At Moniepoint I worked on both halves of that on the AI Customer Support Platform. **Moniebot** was the AI first line of support: an LLM assistant that answers customers before anyone else does. **Moniedesk** was the real-time platform support agents worked from, so they could resolve and escalate issues from one place. Together they cut average response time by **30%**, and Moniebot resolved **up to 40%** of inquiries before they reached an agent.
 
-- What support looked like before Moniebot. Why speed and accuracy both mattered.
+These are the ideas that shaped how I built it.
+
+## The bot is the first line, not the whole team
+
+The most useful decision came before any model or prompt: Moniebot was a _first line_ of support. Its job was to answer what it could, well, and to pass everything else to people quickly and cleanly.
+
+That framing settles a lot of questions. The bot doesn't have to handle every edge case, so it doesn't need to bluff. Success isn't "the bot answered"; it's "the customer got the right answer fast, from whoever was best placed to give it." The 40% figure only means something because the other inquiries still had a good path to a person.
 
 ## Grounding answers with RAG
 
-- How the knowledge base is prepared and retrieved.
-- One thing that made answers noticeably better.
+A general-purpose model knows a lot about the world and nothing reliable about your product. In fintech, a confident wrong answer about fees, limits or a failed transfer is worse than no answer at all.
 
-## Intent routing
+So Moniebot's answers were grounded with **retrieval-augmented generation (RAG)** over the support knowledge base: relevant help content is retrieved first, and the model answers from that rather than from memory.
 
-- How you decide what the bot should do with each message.
+The side effect is that the knowledge base becomes part of the product. When answers are generated from your help content, the quality of that content sets a ceiling on the quality of the bot. Investing in one improves the other.
 
-## Streaming in a chat UI
+## Route before you generate
 
-- Why streaming matters for perceived speed, and one gotcha you hit.
+Not every message should go straight to the model. **Intent routing**, together with careful **prompt design**, decides what happens to each inquiry: which path it goes down, and whether the bot should be answering it at all.
 
-## Knowing when to hand off
+Routing keeps the model doing what it's good at. Questions the knowledge base can answer get answered. Issues that need a person go to one. Deciding early is cheaper and safer than generating an answer and then deciding it shouldn't have been sent.
 
-- What triggers a handoff to a human agent, and what context the agent gets.
+## Streaming changes how waiting feels
+
+LLM responses take time to generate, and a spinner makes every second feel longer. Moniebot **streams** its responses, so customers see the answer appear as it's generated instead of waiting for the whole thing.
+
+Response time is something people feel, not just something a dashboard measures. Streaming doesn't make the model faster, but it turns dead time into progress the customer can see.
+
+## Design the handoff as carefully as the bot
+
+When an issue needs a person, Moniebot **hands off to a human agent**. This is where a lot of support bots fall down: the customer has explained their problem once, and now has to start again.
+
+The handoff path is part of the AI product, not an afterthought. On our side it led into Moniedesk, where agents could resolve and escalate issues from one place, and into the **Ticket Manager**, which organised escalated tickets so complaints were triaged and resolved faster. A bot is only as good as what happens after it says "let me get someone for you."
+
+## Build it so the next team doesn't start from scratch
+
+Once the assistant worked for one part of the business, the bigger win was making it easy for others to adopt. I created **reusable AI skills** that let other Moniepoint product teams integrate the Moniedesk chat SDK and tailor the bot to their own domain.
+
+The first version of an AI feature is expensive. The second, third and fourth should be much cheaper, and that only happens if you design for reuse from the start.
 
 ## Results
 
-- 30% faster average response time; up to 40% of inquiries resolved before reaching an agent.
+- **30%** reduction in average response time.
+- **Up to 40%** of inquiries resolved by Moniebot before they reached an agent.
+- Other product teams could integrate the chat SDK and tailor the bot to their own domain.
 
-## What I'd do differently
+## What I'd tell a team building one
+
+1. **Decide what the bot is for.** A first line of support that hands off well beats one that tries to handle everything.
+2. **Ground every answer in your own content.** In regulated products especially, retrieval is not optional.
+3. **Route before you generate.** Decide what should happen to a message before the model writes anything.
+4. **Stream the response.** It's one of the cheapest ways to make an AI product feel fast.
+5. **Treat the handoff as part of the product.** The human path matters as much as the automated one.
+6. **Build for the next team.** Reusable pieces turn one AI feature into a capability.
