@@ -1,8 +1,8 @@
 ---
 title: Event Ticketing & Vendor Marketplace
 summary: A full event platform (ticketing, vendors, venues and sales) built as six apps and a NestJS backend by a team of five I lead, using an AI-first engineering workflow.
-company: Contract
-role: Head of Engineering
+company: Eventflutter
+role: Head of Engineering (contract)
 period: Mar 2026 – Present
 order: 2
 tags: [Next.js, React, Nx monorepo, NestJS, Fastify, MongoDB, Redis, RabbitMQ, Socket.IO, Playwright, Claude Code]
@@ -15,11 +15,11 @@ metrics:
     label: Engineers on the team I lead
 ---
 
-<!-- If you can name the platform and link to it, add `links: { live: https://... }` to the frontmatter above. A live link makes this case study much stronger. -->
+<!-- Add Eventflutter's live URL as `links: { live: https://... }` in the frontmatter above. A live link makes this case study much stronger. -->
 
 ## Overview
 
-I lead a team of five engineers building an event ticketing and vendor marketplace platform end to end: every frontend app and the backend that powers them. We shipped 6 production apps and a backend in about 7 months.
+At Eventflutter, I lead a team of five engineers building an event ticketing and vendor marketplace platform end to end: every frontend app and the backend that powers them. We shipped 6 production apps and a backend in about 7 months.
 
 ## Six apps, one monorepo
 

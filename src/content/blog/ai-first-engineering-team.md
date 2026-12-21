@@ -6,7 +6,7 @@ tags: [AI, Engineering leadership, Claude Code]
 draft: false
 ---
 
-Since March 2026 I've been Head of Engineering, on contract, for an event ticketing and vendor marketplace platform. I lead a team of five engineers, and in about seven months we shipped **six production apps and a backend**.
+Since March 2026 I've been Head of Engineering, on contract, at **Eventflutter**, an event ticketing and vendor marketplace platform. I lead a team of five engineers, and in about seven months we shipped **six production apps and a backend**.
 
 That pace came from two decisions made early: build the team's workflow around AI coding tools, and put quality gates on every pull request so that speed never came at the cost of trust in the code.
 

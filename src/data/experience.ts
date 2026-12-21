@@ -35,9 +35,9 @@ export interface EarlierRole {
 export const experience: Job[] = [
   {
     role: 'Head of Engineering',
-    company: 'Event Ticketing & Vendor Marketplace Platform',
+    company: 'Eventflutter',
     type: 'Contract',
-    meta: 'Nx monorepo · React / Next.js apps and a NestJS backend',
+    meta: 'Event Ticketing & Vendor Marketplace Platform',
     period: 'Mar 2026 – Present',
     caseStudy: 'event-platform',
     highlights: [
