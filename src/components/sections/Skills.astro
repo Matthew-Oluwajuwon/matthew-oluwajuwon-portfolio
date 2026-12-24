@@ -1,13 +1,35 @@
 ---
-import { certifications, education, otherSkills, skills } from '../../data/skills';
+import { certifications, education, skillTiers, skills } from '../../data/skills';
+
+const tierClass = ['tier-core', 'tier-working', 'tier-explore'];
 ---
 
 <section id="skills" class="section" aria-labelledby="skills-title">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Skills</p>
-      <h2 id="skills-title" class="section-title">Production skills, AI and leadership</h2>
-      <p class="section-intro">The core of what I do comes first; the tools below it I've also used in production.</p>
+      <h2 id="skills-title" class="section-title">Technologies, AI and leadership</h2>
+      <p class="section-intro">
+        Technologies grouped by how deeply I've used them, then the AI, architecture and leadership work they support.
+      </p>
+    </div>
+
+    <div class="tiers">
+      {
+        skillTiers.map((tier, index) => (
+          <div class={`tier ${tierClass[index] ?? ''}`}>
+            <div class="tier-head">
+              <h3 class="skill-name">{tier.name}</h3>
+              <p class="tier-description">{tier.description}</p>
+            </div>
+            <ul class="tags" role="list">
+              {tier.items.map((item) => (
+                <li class="tag">{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
     </div>
 
     <div class="skills-grid">
@@ -23,13 +45,6 @@ import { certifications, education, otherSkills, skills } from '../../data/skill
           </div>
         ))
       }
-    </div>
-
-    <div class="other-skills">
-      <h3 class="credentials-title">Also used in production</h3>
-      <ul class="tags" role="list">
-        {otherSkills.map((item) => <li class="tag">{item}</li>)}
-      </ul>
     </div>
 
     <div class="credentials">
@@ -63,9 +78,45 @@ import { certifications, education, otherSkills, skills } from '../../data/skill
 </section>
 
 <style>
+  .tiers {
+    display: grid;
+    margin-bottom: clamp(2rem, 4vw, 2.75rem);
+    border-top: 1px solid var(--border);
+  }
+
+  .tier {
+    display: grid;
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: 0.75rem 2rem;
+    align-items: start;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tier .skill-name {
+    margin-bottom: 0;
+  }
+
+  .tier-description {
+    margin-top: 0.2rem;
+    font-size: 0.85rem;
+    color: var(--text-faint);
+  }
+
+  .tier-core .tag {
+    font-size: 0.85rem;
+    color: var(--text);
+    background: var(--bg-elev);
+  }
+
+  .tier-explore .tag {
+    border-style: dashed;
+    background: transparent;
+  }
+
   .skills-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
     gap: 2rem 2.5rem;
   }
 
@@ -79,10 +130,6 @@ import { certifications, education, otherSkills, skills } from '../../data/skill
     font-size: 0.85rem;
     color: var(--text);
     background: var(--bg-elev);
-  }
-
-  .other-skills {
-    margin-top: clamp(2rem, 4vw, 2.75rem);
   }
 
   .credentials {
@@ -127,6 +174,7 @@ import { certifications, education, otherSkills, skills } from '../../data/skill
   }
 
   @media (max-width: 44rem) {
+    .tier,
     .credentials {
       grid-template-columns: 1fr;
     }

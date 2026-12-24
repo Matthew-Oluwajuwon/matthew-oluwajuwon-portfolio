@@ -21,7 +21,7 @@ npm run cv        # rebuild the CV PDF from src/data/ (see below)
 | --------------------------------------- | --------------------------------------------- |
 | Name, title, headline, intro, focus areas, availability, socials, stats | `src/data/site.ts` |
 | Work history                            | `src/data/experience.ts`                      |
-| Skills (main groups + "also used"), education, certifications | `src/data/skills.ts` |
+| Skills (technologies in three tiers, then AI, architecture and leadership), education, certifications | `src/data/skills.ts` |
 | "How I work" steps and AI toolkit       | `src/data/approach.ts` (also the About pillars) |
 | Case studies and earlier-product cards  | `src/content/projects/*.md` (`caseStudy: false` = small card) |
 | Blog posts                              | `src/content/blog/*.md`                       |
@@ -65,6 +65,19 @@ Your content…
 ```
 
 Posts with `draft: true` show in `npm run dev` (marked "Draft") but are left out of the production build. The "Writing" link, home page section and RSS link appear once at least one post is published. Posts can also be `.mdx` to include components such as architecture diagrams.
+
+### Technical posts
+
+Start from [`docs/post-template.mdx`](docs/post-template.mdx): copy it to `src/content/blog/<slug>.mdx`. It sets out the structure, with a note under each heading on what goes there:
+
+1. **The problem**: the real situation, starting from one concrete example
+2. **How it fits together**: an architecture diagram of the part the post is about
+3. **How it works**: the implementation and the decisions in it, with a short code example where it helps
+4. **The trade-offs**: what it cost and what was considered instead
+5. **The result**: numbers only if they were measured, and how they were measured
+6. **What I learned**
+
+The notes are MDX comments (`{/* … */}`), so they never show on the page. Even so, the build stops if a published post still has a note, a `TODO` or a draft's "Before publishing" list, so delete each note as you write its section.
 
 ## Add a case study
 
@@ -115,8 +128,9 @@ for code that isn't a running service, such as shared libraries.
 ### Content check
 
 `npm run build` first runs `scripts/check-content.mjs`, which stops the build if a case study, published post or
-`src/data/` file contains an HTML comment (it would be published in the page source) or a `TODO` / `TBD` / `FIXME`
-marker. Drafts and code samples are skipped. Keep notes to yourself out of the content files.
+`src/data/` file contains an HTML comment (it would be published in the page source), a `TODO` / `TBD` / `FIXME`
+marker, an MDX comment (a note left from the post template) or a "Before publishing" heading. Drafts and code samples
+are skipped. Keep notes to yourself out of the content files.
 
 ## Deploy (Vercel, recommended)
 
@@ -133,7 +147,8 @@ Netlify and Cloudflare Pages also work: build command `npm run build`, output di
 
 `npm run cv` builds `public/Matthew-Oluwajuwon-CV.pdf` from the same data as the site (`src/data/`), so the CV and
 the site always match: run it after changing your experience, skills, numbers or About text, and commit the PDF.
-To fit two pages, the CV leaves out the AI toolkit grid and the earlier products, and lists skills as text.
+To fit two pages, the CV leaves out the AI toolkit grid, the freelance products and the "Familiarity and experimentation"
+skills, and lists skills as text.
 
 It prints with Google Chrome (set `CHROME_PATH` if Chrome isn't in `/Applications`) and needs `CV_PHONE` in `.env`.
 The phone number appears only in the PDF, never on the site or in this repository. `npm run cv -- --keep-html`

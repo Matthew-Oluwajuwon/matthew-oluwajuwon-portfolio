@@ -8,11 +8,12 @@ draft: true
 
 ## Before publishing
 
-This is an outline built only from facts already confirmed for the Moniebot case study. To finish it:
+This is an outline built only from facts already confirmed for the Moniebot case study. It follows the structure in `docs/post-template.mdx`. To finish it:
 
 - Write the intro and the lessons in your own voice.
 - Keep it general (no internal names, and no count of teams that adopted it).
 - Add an example of a props and callbacks interface, simplified and with nothing internal.
+- Add what the package approach cost you to the trade-off section.
 
 ## The problem
 
@@ -34,6 +35,14 @@ This is an outline built only from facts already confirmed for the Moniebot case
 
 - Coding-agent skills that walk an agent through adding the SDK to a product: installing and wiring it up, configuring and theming it, setting the bot's domain, and hooking up the events and handoff.
 
-## Why a package rather than copies
+## The trade-off: a package rather than copies
 
 - Each product upgrades on its own terms, instead of every change landing on every team at once.
+
+## The result
+
+- Yours to write. Keep it general: no count of teams that adopted it.
+
+## What I learned
+
+- Yours to write.

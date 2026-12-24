@@ -23,9 +23,9 @@ stack:
 posts: [building-moniebot]
 metrics:
   - value: 30%
-    label: Faster average agent response time
+    label: Reduction in agents' average response time
   - value: ~40%
-    label: Of inquiries resolved by Moniebot before an agent
+    label: Of inquiries typically resolved by Moniebot before an agent
 ---
 import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 
@@ -33,7 +33,7 @@ import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
 
 Support at a fintech has two jobs that pull against each other: answer customers quickly, and get the hard cases to a person who can fix them.
 
-Moniepoint's AI Customer Support Platform does both. **Moniebot**, an LLM assistant, answers customers first. When a customer needs a person, the conversation moves to **Moniedesk**, the real-time workspace support agents work from. Issues that need more work are escalated to the **Ticket Manager**.
+Moniepoint's AI Customer Support Platform does both. **Moniebot**, an LLM assistant, answers customers first. When a customer asks for a person, the conversation moves to **Moniedesk**, the real-time workspace support agents work from. Issues that need more work are escalated to the **Ticket Manager**.
 
 I owned the client side of all of it: the customer chat, the chat SDK that puts it into Moniepoint products, Moniedesk and the Ticket Manager. Other engineers built the backend, including the retrieval (RAG) and intent-routing pipeline behind Moniebot.
 
@@ -93,6 +93,11 @@ The chat ships as a **React npm package**. A product installs it, renders the ch
 
 One **Socket.IO** connection carries the whole conversation. Moniebot's answer streams in over it as it's generated, and after a handoff the live chat with the agent continues on the same connection, in the same thread. The customer sees the agent join, with the bot conversation still above.
 
+The handoff and the failure cases:
+
+- **Asking for a person.** The handoff starts when the customer asks for one. If no agent is free, the customer **joins a queue** and the chat shows that they're waiting. They can keep the chat open or come back to it.
+- **When the bot fails.** If an answer fails or doesn't arrive in time, the chat shows an error on that answer, with a way to **try again** and the option to **ask for a person**.
+
 ### Moniedesk and the Ticket Manager
 
 Moniedesk gets live updates over Socket.IO from the same support backend. Conversations from the chat and from **WhatsApp, Messenger, Instagram and X** arrive from the backend in one format, so agents answer all of them from one inbox, labelled by channel.
@@ -103,7 +108,7 @@ When Moniebot hands a conversation over, the agent sees the **full transcript**,
 
 The Ticket Manager is a separate app on its own ticket service. Agents escalate from Moniedesk, and the Ticket Manager gives them **queues and filters**, **assignment**, **status and history**, and **priority and response-time cues**.
 
-The frontends are tested with **Vitest** and, end to end, with **Playwright**.
+The frontends are tested with **Vitest** and, end to end, with **Playwright**. In production, frontend **error tracking** catches crashes and failed requests, and **product analytics** show how the chat is used.
 
 ## Engineering challenges
 
@@ -153,8 +158,8 @@ To make adoption easier, I wrote **coding-agent skills** that walk an agent thro
 
 ## Results
 
-These are results for the platform as a whole. The bot's answers come from the pipeline other engineers built, delivered through the chat and agent tools I built.
+These are results for the platform as a whole, from Moniepoint's support reporting. The bot's answers come from the pipeline other engineers built, delivered through the chat and agent tools I built.
 
-- **Agents' average response time fell by 30%**, as Moniebot took simple questions off their queue.
-- **Moniebot resolved about 40% of inquiries** before they reached an agent.
+- **30% reduction in agents' average response time**, comparing before and after Moniebot launched, as it took simple questions off their queue.
+- **Moniebot typically resolved about 40% of inquiries** before they reached an agent: the share of conversations closed without a handoff.
 - Other Moniepoint product teams can add the chat through the SDK, with skills that walk their coding agents through it.

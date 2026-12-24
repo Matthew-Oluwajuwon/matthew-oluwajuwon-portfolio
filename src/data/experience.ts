@@ -66,7 +66,7 @@ export const experience: Job[] = [
         description: 'AI first line of customer support',
         highlights: [
           'Built the client side of Moniebot: a streaming chat UI over Socket.IO, the chat SDK (a versioned React package other Moniepoint products install) and the handoff to human agents. Other engineers built the retrieval (RAG) and intent-routing pipeline behind it.',
-          'With Moniebot answering first, agents\' average response time fell by **30%**, and Moniebot resolved about **40%** of inquiries before they reached an agent.',
+          'With Moniebot answering first: a **30% reduction** in agents\' average response time, as it took simple questions off their queue, and typically about **40%** of inquiries resolved before they reached an agent.',
         ],
       },
       {
@@ -109,7 +109,7 @@ export const experience: Job[] = [
       'Built the frontend of a value-added services (VAS) platform for airtime, data and TV subscriptions, with transaction search, live status and exports.',
       'Designed and built a merchant portal: multi-step onboarding with document uploads, identity checks and review status, and one login to the company\'s other products.',
       'Built payment flows to fintech security standards: card details encrypted in the browser and never stored, and every final status confirmed by the server.',
-      'Cut page load time by **35%** by optimising the shared UI components, and improved their keyboard and screen reader support.',
+      'Cut average page load time by **35%** by optimising the shared UI components, and improved their keyboard and screen reader support.',
       'Led the frontend through seniority rather than title: set the frontend architecture and code review standards, estimated the work and mentored other engineers.',
     ],
   },
@@ -136,13 +136,12 @@ export const earlierRoles: EarlierRole[] = [
     role: 'Frontend Developer',
     company: 'UBA Group',
     period: 'Feb 2020 – May 2021',
-    summary:
-      'Responsive banking web layouts that improved site efficiency by **40%**, and performance work that cut page load time by **30%**.',
+    summary: 'Responsive banking web layouts, and performance work to make them load faster.',
   },
   {
     role: 'Frontend Developer',
     company: 'Freelance',
-    period: 'Jun 2019 – Dec 2020',
+    period: 'Jun 2019 – Jan 2020',
     summary: 'React and Vue.js web apps with REST APIs and interactive UI components.',
   },
 ];

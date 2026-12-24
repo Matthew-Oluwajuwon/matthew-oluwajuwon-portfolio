@@ -1,12 +1,18 @@
-export interface SkillGroup {
+export interface SkillTier {
   name: string;
+  /** One line under the name saying what the tier means. */
+  description: string;
   items: string[];
 }
 
-/** The four main groups, shown first and given the most weight. */
-export const skills: SkillGroup[] = [
+/**
+ * Technologies by how deeply they've been used. The tiers were confirmed by Matthew: move an item between
+ * tiers only when he says so, never to make the list look stronger.
+ */
+export const skillTiers: SkillTier[] = [
   {
     name: 'Core production experience',
+    description: 'Used every day and shipped across several roles.',
     items: [
       'React',
       'Next.js',
@@ -21,8 +27,57 @@ export const skills: SkillGroup[] = [
       'REST APIs',
       'WebSockets / Socket.IO',
       'Nx monorepos',
+      'Redux',
+      'Zustand',
+      'TanStack Query',
+      'Tailwind CSS',
+      'Jest',
+      'React Testing Library',
+      'Vitest',
+      'Playwright',
+      'GitHub Actions',
     ],
   },
+  {
+    name: 'Working knowledge',
+    description: 'Used in production, on fewer projects.',
+    items: [
+      'Fastify',
+      'RabbitMQ',
+      'GraphQL',
+      'JWT',
+      'OAuth (Google, Apple)',
+      '2FA',
+      'React Native',
+      'Expo',
+      'Micro-frontends',
+      'Prisma',
+      'Mongoose',
+      'AWS (S3, Lambda)',
+      'Docker',
+      'DigitalOcean (App Platform)',
+      'Vercel',
+      'Render',
+      'Firebase',
+      'Netlify',
+      'Cypress',
+      'SonarCloud',
+    ],
+  },
+  {
+    name: 'Familiarity and experimentation',
+    description: 'Tried in side projects, not in production.',
+    items: ['Three.js'],
+  },
+];
+
+export interface SkillGroup {
+  name: string;
+  items: string[];
+}
+
+/** What the technologies are used for: AI, architecture and leadership. */
+export const skills: SkillGroup[] = [
   {
     name: 'AI engineering',
     items: [
@@ -64,39 +119,6 @@ export const skills: SkillGroup[] = [
       'Mentoring',
     ],
   },
-];
-
-/** Other tools used in production, shown smaller below the main groups. */
-export const otherSkills: string[] = [
-  'Fastify',
-  'RabbitMQ',
-  'GraphQL',
-  'JWT',
-  'OAuth (Google, Apple)',
-  '2FA',
-  'Redux',
-  'Zustand',
-  'TanStack Query',
-  'Tailwind CSS',
-  'React Native',
-  'Expo',
-  'Micro-frontends',
-  'Prisma',
-  'Mongoose',
-  'AWS (S3, Lambda)',
-  'Docker',
-  'GitHub Actions',
-  'DigitalOcean (App Platform)',
-  'Vercel',
-  'Render',
-  'Firebase',
-  'Netlify',
-  'Vitest',
-  'Jest',
-  'React Testing Library',
-  'Cypress',
-  'Playwright',
-  'SonarCloud',
 ];
 
 export interface Credential {

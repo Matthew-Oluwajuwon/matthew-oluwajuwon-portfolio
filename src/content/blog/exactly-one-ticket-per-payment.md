@@ -8,11 +8,11 @@ draft: true
 
 ## Before publishing
 
-This is an outline built only from facts already confirmed for the Eventflutter case study. To finish it:
+This is an outline built only from facts already confirmed for the Eventflutter case study. It follows the structure in `docs/post-template.mdx`. To finish it:
 
 - Write the intro and the lessons in your own voice.
+- Add a diagram of the three confirmations reaching the one handler: rename the file to `.mdx` and use `ArchitectureDiagram`, as in the template.
 - Add a short, simplified code sketch of the handler (no secrets, no provider names).
-- Add anything you'd do differently next time.
 
 ## The problem: one payment, three confirmations
 
@@ -38,4 +38,9 @@ This is an outline built only from facts already confirmed for the Eventflutter 
 
 ## The result
 
-- No duplicate or lost tickets since launch.
+- The reconciliation job compares confirmed payments with issued tickets and alerts on any mismatch.
+- It hasn't found one since launch: no duplicate or lost tickets.
+
+## What I learned
+
+- Yours to write: what you'd keep, and what you'd do differently next time.

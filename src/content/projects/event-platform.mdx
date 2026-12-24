@@ -68,7 +68,7 @@ The rest of the team built features across the apps and the backend within that 
 
 <ArchitectureDiagram
   title="How Eventflutter fits together"
-  caption="Simplified: the seven apps are shown as one box. The apps, the backend and the data services run on DigitalOcean. Google and Apple sign-in are not shown."
+  caption="Simplified: the seven apps are shown as one box, and the backend's instances as one. The apps, the backend and the data services run on DigitalOcean. Google and Apple sign-in are not shown."
   layers={[
     {
       name: 'Shared libraries (Nx)',
@@ -95,8 +95,8 @@ The rest of the team built features across the apps and the backend within that 
       name: 'Data and messaging',
       nodes: [
         { id: 'mongo', label: 'MongoDB' },
-        { id: 'redis', label: 'Redis', detail: 'cache, short-lived codes, locks' },
-        { id: 'rabbit', label: 'RabbitMQ', detail: 'background jobs' },
+        { id: 'redis', label: 'Redis', detail: 'cache, codes, locks, chat adapter' },
+        { id: 'rabbit', label: 'RabbitMQ', detail: 'background jobs and events' },
       ],
     },
     {
@@ -114,7 +114,7 @@ The rest of the team built features across the apps and the backend within that 
     { from: ['apps', 'web'], to: 'api', label: 'API calls over HTTPS' },
     { from: 'apps', to: 'api', label: 'Socket.IO chat' },
     { from: 'api', to: 'mongo', label: 'reads and writes' },
-    { from: 'api', to: 'redis', label: 'caches, stores codes, takes locks' },
+    { from: 'api', to: 'redis', label: 'caches, stores codes, takes locks, relays chat between instances' },
     { from: 'api', to: 'rabbit', label: 'queues emails, ticket PDFs, push and payment events' },
     { from: 'rabbit', to: 'api', label: 'consumed in the background' },
     { from: 'pay', to: 'api', label: 'payment webhooks' },
@@ -126,24 +126,30 @@ The rest of the team built features across the apps and the backend within that 
 
 ### Frontend: seven apps and a website, one Nx monorepo
 
-The seven apps are React and TypeScript, and the website is Next.js. They live in one Nx monorepo and share four libraries: a **UI library** (the design system), an **API client**, **shared types** and **utilities**. Nx **module boundary rules** control which libraries each app may import. In CI, Nx **affected** commands build and test only what a change touches, and **local caching** skips work that hasn't changed.
+The seven apps are React and TypeScript, and the website is Next.js. They live in one Nx monorepo and share four libraries: a **UI library** (the design system), an **API client**, **shared types** and **utilities**. Each app and library is tagged by **type** and by **scope** (which app or area it belongs to). Nx **module boundary rules**, enforced in lint, check both: which types may import which, and that an app uses only its own code and the shared libraries, never another app's. In CI, Nx **affected** commands build and test only what a change touches, and **local caching** skips work that hasn't changed.
 
 ### Backend: one NestJS application
 
 The backend is a single, modular **NestJS** application on **Fastify**, in its own repository. Every app calls it over HTTPS.
 
+- **Modules.** Each feature is a NestJS module. Modules call each other's services directly for reads and simple actions. Side effects travel as **events on RabbitMQ**: when a payment is confirmed, the modules that react to it consume the event, instead of the payment code calling each of them.
 - **MongoDB** is the main database.
 - **Redis** handles caching, short-lived codes and tokens such as two-factor codes, and the locks used during payment processing.
-- **RabbitMQ** takes slow or failure-prone work off the request path: emails, ticket PDFs, push notifications and payment events.
-- **Socket.IO** powers in-app chat.
-- **Authentication** uses JWTs, with Google and Apple sign-in and two-factor authentication.
+- **RabbitMQ** takes slow or failure-prone work off the request path: emails, ticket PDFs, push notifications and payment events. A job that fails is **retried a limited number of times with a delay**, then moved to a **dead-letter queue** to be inspected or replayed.
+- **Socket.IO** powers in-app chat. The backend runs as more than one instance, and Socket.IO's **Redis adapter** passes chat events between them, so a message reaches its recipient whichever instance they're connected to.
+- **Authentication** uses JWTs: a short-lived access token, and a refresh token that is **rotated** on every refresh, with the old one invalidated. Users can also sign in with Google or Apple, and use two-factor authentication.
+- **Authorisation** has two layers. Every user has a role, and NestJS **guards** check it on each route. Then the services check that the user **owns the record** they're changing, such as their own event or booking.
+
+### Escrow payments
+
+When a host hires a vendor or books a venue, the payment is **held in escrow**, not paid straight out. The vendor or venue owner **submits evidence** that the service was delivered, and the funds are **released only when the host confirms** it.
 
 ### Delivery and infrastructure
 
-- **Hosting:** the apps, the backend, MongoDB, Redis and RabbitMQ all run on **DigitalOcean**. **App Platform** builds and deploys from the branch.
-- **Environments:** development, staging and production.
+- **Hosting:** everything runs on **DigitalOcean**. **App Platform** builds and deploys from the branch. MongoDB and Redis are DigitalOcean **managed databases**, and RabbitMQ is **self-hosted**.
+- **Environments:** development, staging and production. Staging is the **pilot** stage, where every release is tested before production.
 - **On every pull request** (GitHub Actions): lint (including the Nx boundary rules), type-checks, **Vitest** and **React Testing Library** tests, and a **SonarCloud** quality gate.
-- **Before every release:** **Playwright** end-to-end tests run against staging, and I approve the production release.
+- **Before every release:** **Playwright** end-to-end tests and manual checks on staging, then I approve the production release.
 - **Dependency security** is built into the pipeline alongside the quality gates.
 - **Monitoring:** error tracking, logs, DigitalOcean metrics and alerts, and uptime checks.
 
@@ -164,7 +170,7 @@ The ticket is recorded first. The PDF, the email and the push notification are s
 
 **The trade-off.** More moving parts to run and monitor: RabbitMQ, Redis locks and a reconciliation job, where a simpler design would have relied on the webhook alone.
 
-**The outcome.** Since launch, no paid order has failed to produce a ticket, and none has produced two.
+**The outcome.** The reconciliation job compares confirmed payments with issued tickets and alerts on any mismatch. Since launch it hasn't found one: no paid order has failed to produce a ticket, and none has produced two.
 
 ### Moving every app to a new design system
 
@@ -192,5 +198,5 @@ The ticket is recorded first. The PDF, the email and the push notification are s
 
 - **Seven React and TypeScript apps, a Next.js website and a backend**, built by a team of five I lead.
 - **290+ merged pull requests** of my own across the apps and the website.
-- **No duplicate or lost tickets** since launch.
+- **No duplicate or lost tickets** since launch, checked by the reconciliation job.
 - **Every app moved to a new design system in one to two weeks**, against eight weeks planned.

@@ -1,7 +1,7 @@
 ---
 title: Payment Gateway & Merchant Platform
-summary: Frontend engineer on XpressPayments' payment gateway, VAS bill payment platform and merchant portal. One checkout for five payment methods, self-serve merchant KYC, and 35% faster page loads.
-description: One checkout for five payment methods, self-serve merchant KYC and 35% faster page loads across XpressPayments' payment products.
+summary: Frontend engineer on XpressPayments' payment gateway, VAS bill payment platform and merchant portal. One checkout for five payment methods, self-serve merchant KYC, and a 35% reduction in page load time.
+description: One checkout for five payment methods, self-serve merchant KYC and a 35% reduction in page load time across XpressPayments' payment products.
 company: Xpress Payment Solutions Ltd
 role: Frontend Engineer
 period: Jun 2022 – Oct 2024
@@ -20,7 +20,7 @@ stack:
     items: [Lighthouse, Chrome DevTools]
 metrics:
   - value: 35%
-    label: Faster page loads from optimising shared components
+    label: Average reduction in page load time across key pages
   - value: '5'
     label: Payment methods in one checkout
   - value: '3'
@@ -52,7 +52,7 @@ What I built:
 - I led frontend development of the **payment gateway**: the checkout and the merchant dashboard.
 - I built the **VAS platform** frontend.
 - I designed and built the **merchant portal**.
-- I optimised the **shared UI components**, cutting page load time by 35%.
+- I optimised the **shared UI components**, cutting page load time by an average of 35% across key pages.
 
 Other engineers built the backend, including every integration with third-party services.
 
@@ -113,13 +113,19 @@ Card and payment safety on the frontend:
 - The final status of a payment **comes from the server**. The browser's view of success is never trusted.
 - Checkout sessions **expire** after a set time, and a payment **can't be submitted twice**.
 
+How a payment ends:
+
+- **Payments that finish later.** Bank transfer, USSD and QR payments complete outside the checkout, so the checkout **polls the backend** for the payment's status. If no result arrives before a **timeout**, it shows a **pending** state with next steps.
+- **When something fails.** If a network request drops, the checkout **asks the backend for the payment's status before allowing a retry**, so a customer can't be charged twice. If an OTP or 3-D Secure step fails or a card is declined, it shows a clear reason and lets the customer **retry or choose another method**.
+- **Telling the merchant's site.** The inline popup calls the merchant's **JavaScript callbacks**. The hosted page **redirects to the merchant's callback URL** with a reference that the merchant verifies on their own server.
+
 ### VAS platform
 
 Consumers buy **airtime, data and TV subscriptions** on it, agents and resellers sell them to their own customers, and businesses use the service through an API. Its transaction monitoring tools offer **search and filters**, **live status** for pending, successful and failed transactions, and **reports and exports**.
 
 ### Merchant portal
 
-Onboarding is a **multi-step flow** that merchants can save and resume, with **document uploads** and file checks. **Identity checks** on BVN or business registration run during the flow, and a **review status** shows merchants where their application stands and what to fix. Once onboarded, merchants open the company's other products with **one login**.
+Onboarding is a **multi-step flow** that merchants can save and resume, with **document uploads** and file checks. **Identity checks** on BVN or business registration run during the flow. XpressPayments' team reviewed each application in an internal tool that other engineers built, and a **review status** shows merchants where their application stands and what to fix. Once onboarded, merchants open the company's other products with **one login**.
 
 ### Shared components
 
@@ -153,7 +159,7 @@ The frontends are tested with **Jest** and **React Testing Library**.
 
 **The trade-offs.** Shared components are used by every product, so each change needed extra testing and review to avoid breaking one of them. Code splitting also meant adding loading states for the parts that now load on demand.
 
-**The outcome.** Page load time fell by **35%**, measured with Lighthouse and DevTools before and after. Because the fixes were in the shared components, every product that used them got faster.
+**The outcome.** Page load time fell by an average of **35%** across key pages of all three products, measured with Lighthouse and DevTools before and after. Because the fixes were in the shared components, every product that used them got faster.
 
 ## Technical decisions
 
@@ -164,5 +170,5 @@ The frontends are tested with **Jest** and **React Testing Library**.
 
 ## Results
 
-- **35% faster page loads** from optimising the shared components.
+- **35% average reduction in page load time** across key pages of all three products, from optimising the shared components, measured with Lighthouse and DevTools before and after.
 - **All three products went live** and were used by real customers and merchants.

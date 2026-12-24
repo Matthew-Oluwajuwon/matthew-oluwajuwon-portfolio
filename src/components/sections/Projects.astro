@@ -30,8 +30,8 @@ const more = projects.filter((project) => !project.data.caseStudy);
     {
       more.length > 0 && (
         <>
-          <h3 class="more-title">Selected earlier products</h3>
-          <p class="more-intro">I built the frontend of each.</p>
+          <h3 class="more-title">Freelance products</h3>
+          <p class="more-intro">Frontends I built as a freelancer, alongside my full-time role at XpressPayments.</p>
           <ul class="projects-grid projects-grid-small" role="list">
             {more.map((project) => (
               <li>
@@ -71,7 +71,6 @@ const more = projects.filter((project) => !project.data.caseStudy);
   }
 
   .projects-grid-small {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1rem;
   }
 
@@ -124,12 +123,6 @@ const more = projects.filter((project) => !project.data.caseStudy);
 
   .source-link {
     flex: none;
-  }
-
-  @media (max-width: 64rem) {
-    .projects-grid-small {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   @media (max-width: 50rem) {

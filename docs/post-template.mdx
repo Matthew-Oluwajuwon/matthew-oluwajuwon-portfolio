@@ -1,0 +1,77 @@
+---
+title: 'TODO: what the reader will learn, in plain words'
+description: 'TODO: one sentence for the post list, search results and link previews.'
+pubDate: 2026-12-24
+tags: []
+draft: true
+---
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+{/*
+  How to use this template
+
+  1. Copy this file to src/content/blog/<slug>.mdx and set the date. Keep draft: true until it's finished.
+  2. Write each section, then delete its note.
+  3. Only write what you built, measured or decided yourself. If a fact isn't confirmed, leave it out.
+  4. Set draft: false. The build stops if a TODO, a note like this one or a "Before publishing" heading is
+     left in a published post, so nothing unfinished can go live.
+
+  Drop a section the post doesn't need, but keep the trade-offs and the lessons: readers learn most from those.
+*/}
+
+## The problem
+
+{/*
+  The real situation: what was happening, who it affected and why it mattered.
+  Start from one concrete example (a bug, an incident, a request), not a general statement.
+  Leave out internal names, numbers and customers you aren't free to share.
+*/}
+
+## How it fits together
+
+{/*
+  A diagram of the part you're writing about, not the whole system.
+  Only draw connections that exist, and use the caption to say what's simplified or left out.
+  Delete this section if the post isn't about a system. To use the diagram, move it out of this note:
+
+  <ArchitectureDiagram
+    title="TODO: what the diagram shows"
+    caption="TODO: what is simplified or left out"
+    layers={[
+      { name: 'Clients', nodes: [{ id: 'web', label: 'Web app', detail: 'React' }] },
+      { name: 'Backend', nodes: [{ id: 'api', label: 'API', detail: 'NestJS' }] },
+    ]}
+    links={[{ from: 'web', to: 'api', label: 'REST over HTTPS' }]}
+  />
+*/}
+
+## How it works
+
+{/*
+  The implementation, in the order it happens: the steps, the decisions inside them and why.
+  Name the real tools and patterns.
+
+  Add a short code example where it shows the idea better than prose: a fenced block with a language
+  (```ts), simplified, with nothing secret or internal. Say in one line that it's simplified.
+*/}
+
+## The trade-offs
+
+{/*
+  What this cost: complexity, speed, money, or options it closed off.
+  What you considered instead, and why you didn't choose it.
+*/}
+
+## The result
+
+{/*
+  What changed. Give a number only if it was measured, and say how: the tool, what was compared
+  (before and after, over what period) and what the number covers. If you don't know how it was measured,
+  describe the outcome without the number.
+*/}
+
+## What I learned
+
+{/*
+  What you'd do again, what you'd do differently and what you'd tell someone building the same thing.
+*/}

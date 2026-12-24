@@ -57,6 +57,6 @@ export const stats: Stat[] = [
   { value: '6+', label: 'Years building fintech and AI-powered products' },
   { value: '5', label: 'Engineers led at Eventflutter' },
   { value: '7 apps', label: 'Plus a Next.js website, built by my team' },
-  { value: '30%', label: 'Faster agent responses with Moniebot in place' },
-  { prefix: 'about', value: '40%', label: 'Of support inquiries resolved by Moniebot' },
+  { value: '30%', label: "Reduction in agents' average response time with Moniebot" },
+  { prefix: 'about', value: '40%', label: 'Of support inquiries typically resolved by Moniebot' },
 ];

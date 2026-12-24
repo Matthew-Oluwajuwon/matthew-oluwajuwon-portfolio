@@ -2,7 +2,8 @@
  * Stops the build if published content still contains an editing note or a placeholder, so unfinished or
  * unverified text can never reach the live site, even if it is pushed by mistake.
  *
- * Checks case studies, published posts (drafts are skipped) and the data files in src/data/.
+ * Checks case studies, published posts (drafts are skipped) and the data files in src/data/. That includes
+ * the notes and the TODO title that docs/post-template.mdx starts with, and a draft's "Before publishing" list.
  * Code blocks and inline code are ignored, so a post can still show `TODO` in an example.
  * Runs before every `npm run build`; run it on its own with `npm run check:content`.
  */
@@ -20,6 +21,8 @@ const sources = [
 const rules = [
   { pattern: /<!--/, reason: 'HTML comment: it would be published in the page source' },
   { pattern: /\b(TODO|TBD|FIXME)\b/, reason: 'placeholder' },
+  { pattern: /\{\/\*/, reason: 'MDX comment: a note from docs/post-template.mdx that was not deleted' },
+  { pattern: /^#+\s*Before publishing\b/i, reason: 'editing checklist from a draft' },
 ];
 
 async function* walk(dir) {

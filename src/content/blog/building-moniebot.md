@@ -2,7 +2,7 @@
 title: 'What I learned working on an LLM support assistant that resolved about 40% of inquiries'
 description: Streaming, handing off to a human, and a chat SDK other teams could rely on. Notes from building Moniebot's client side at Moniepoint.
 pubDate: 2026-12-15
-updatedDate: 2026-12-23
+updatedDate: 2026-12-24
 tags: [AI, LLM, Frontend]
 draft: false
 ---
@@ -43,7 +43,7 @@ On the client, that took more than appending text. The answer arrives over **Soc
 
 ## Design the handoff as carefully as the bot
 
-When an issue needs a person, Moniebot **hands off to a human agent**. This is where a lot of support bots fall down: the customer has explained their problem once, and now has to start again.
+When a customer asks for a person, Moniebot **hands off to a human agent**. This is where a lot of support bots fall down: the customer has explained their problem once, and now has to start again.
 
 We designed against that. The live chat with the agent continues on the same connection, in the same thread, so the customer sees the agent join with the bot conversation still above. The agent sees the full transcript, the customer's details, the topic and an AI summary before replying.
 

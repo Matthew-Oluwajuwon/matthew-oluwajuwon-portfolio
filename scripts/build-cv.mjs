@@ -2,7 +2,7 @@
  * Builds public/Matthew-Oluwajuwon-CV.pdf from the same data as the site, so the two always match.
  *
  * Run with `npm run cv` after changing anything in src/data/. To fit two pages, the CV leaves out the site's AI toolkit
- * grid and earlier products, and lists skills as text.
+ * grid, the freelance products and the "Familiarity and experimentation" skills, and lists skills as text.
  * Needs Google Chrome (set CHROME_PATH if it isn't in the usual place) and CV_PHONE in .env: the phone number
  * appears only in the PDF, never on the site or in this repository.
  * Pass --keep-html to keep the generated HTML (it contains the phone number) for checking the layout.
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { pillars, steps, toolkitHighlight } from '../src/data/approach.ts';
 import { earlierRoles, experience } from '../src/data/experience.ts';
 import { about, site, stats } from '../src/data/site.ts';
-import { certifications, education, otherSkills, skills } from '../src/data/skills.ts';
+import { certifications, education, skillTiers, skills } from '../src/data/skills.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const SITE_URL = 'https://matthewoluwajuwon.site';
@@ -199,7 +199,7 @@ const html = `<!doctype html>
 
   <h2>Full-stack, AI and cloud skills</h2>
   <dl class="skills">
-    ${[...skills, { name: 'Also in production', items: otherSkills }]
+    ${[...skillTiers.filter((tier) => tier.name !== 'Familiarity and experimentation'), ...skills]
       .map((g) => `<dt>${esc(g.name)}</dt><dd>${g.items.map(esc).join('<span class="sep"> · </span>')}</dd>`)
       .join('')}
   </dl>
