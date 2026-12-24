@@ -5,6 +5,8 @@ import PostList from '../PostList.astro';
 
 const posts = await getPosts();
 const latest = posts.slice(0, 3);
+const intro =
+  "What I've learned leading an AI-first engineering team and building LLM, fintech and real-time products.";
 ---
 
 {
@@ -14,8 +16,9 @@ const latest = posts.slice(0, 3);
         <div class="section-head">
           <p class="eyebrow">Writing</p>
           <h2 id="writing-title" class="section-title">
-            Notes on AI products and engineering
+            Engineering notes from shipped work
           </h2>
+          <p class="section-intro">{intro}</p>
         </div>
         <PostList posts={latest} />
         {posts.length > latest.length && (

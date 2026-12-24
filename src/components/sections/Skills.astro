@@ -1,12 +1,13 @@
 ---
-import { certifications, education, skills } from '../../data/skills';
+import { certifications, education, otherSkills, skills } from '../../data/skills';
 ---
 
 <section id="skills" class="section" aria-labelledby="skills-title">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Skills</p>
-      <h2 id="skills-title" class="section-title">Full-stack, AI and cloud</h2>
+      <h2 id="skills-title" class="section-title">Production skills, AI and leadership</h2>
+      <p class="section-intro">The core of what I do comes first; the tools below it I've also used in production.</p>
     </div>
 
     <div class="skills-grid">
@@ -22,6 +23,13 @@ import { certifications, education, skills } from '../../data/skills';
           </div>
         ))
       }
+    </div>
+
+    <div class="other-skills">
+      <h3 class="credentials-title">Also used in production</h3>
+      <ul class="tags" role="list">
+        {otherSkills.map((item) => <li class="tag">{item}</li>)}
+      </ul>
     </div>
 
     <div class="credentials">
@@ -57,7 +65,7 @@ import { certifications, education, skills } from '../../data/skills';
 <style>
   .skills-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
     gap: 2rem 2.5rem;
   }
 
@@ -67,10 +75,14 @@ import { certifications, education, skills } from '../../data/skills';
     letter-spacing: -0.01em;
   }
 
-  .tag {
+  .skill-group .tag {
     font-size: 0.85rem;
     color: var(--text);
     background: var(--bg-elev);
+  }
+
+  .other-skills {
+    margin-top: clamp(2rem, 4vw, 2.75rem);
   }
 
   .credentials {

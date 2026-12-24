@@ -108,6 +108,7 @@ const isCurrent = (href: string) => href === '/blog/' && path.startsWith('/blog'
     gap: 0.65rem;
     font-weight: 650;
     letter-spacing: -0.01em;
+    white-space: nowrap;
   }
 
   .brand-mark {
@@ -207,9 +208,13 @@ const isCurrent = (href: string) => href === '/blog/' && path.startsWith('/blog'
   }
 
   @media (max-width: 52rem) {
-    .nav-desktop,
-    .cv-btn {
+    .nav-desktop {
       display: none;
+    }
+
+    /* The CV stays one tap away on phones, matched to the 44px icon buttons beside it. */
+    .cv-btn {
+      min-height: 2.75rem;
     }
 
     .menu-btn {
@@ -225,9 +230,16 @@ const isCurrent = (href: string) => href === '/blog/' && path.startsWith('/blog'
     }
   }
 
-  @media (max-width: 24rem) {
+  /* With the CV button visible, the name no longer fits beside the actions on phones; the hero shows it instead.
+     It is hidden visually only, so the home link keeps its accessible name. */
+  @media (max-width: 30rem) {
     .brand-name {
-      display: none;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
   }
 </style>
@@ -236,11 +248,22 @@ const isCurrent = (href: string) => href === '/blog/' && path.startsWith('/blog'
   const menu = document.getElementById('mobile-nav');
   const nativePopover = 'popover' in HTMLElement.prototype;
 
-  const close = () => (nativePopover ? menu?.hidePopover() : menu?.classList.remove('is-open'));
+  // Safe to call when the menu is already closed (older Safari and Chrome throw on hiding a hidden popover).
+  const close = () => {
+    if (!menu) return;
+    if (!nativePopover) menu.classList.remove('is-open');
+    else if (menu.matches(':popover-open')) menu.hidePopover();
+  };
 
   // Close the mobile menu after following an in-page link.
   menu?.addEventListener('click', (event) => {
     if ((event.target as HTMLElement).closest('a')) close();
+  });
+
+  // Close it when keyboard focus moves past it, so the open menu never covers the focused element.
+  menu?.addEventListener('focusout', (event) => {
+    const next = event.relatedTarget as Node | null;
+    if (next && !menu.contains(next)) close();
   });
 
   // Fallback for browsers without the Popover API: toggle a class instead.

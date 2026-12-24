@@ -1,0 +1,285 @@
+---
+/**
+ * A layered architecture diagram: rows of components from top to bottom, with the connections between them
+ * listed in the gap below each row. Only the links you write are shown, so never add one that doesn't exist.
+ * A link to an unknown node id fails the build.
+ *
+ * Use it in a case study written as .mdx:
+ *
+ *   import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+ *
+ *   <ArchitectureDiagram
+ *     title="How the platform fits together"
+ *     layers={[
+ *       { name: 'Frontend apps', nodes: [{ id: 'web', label: 'Web app', detail: 'Next.js' }] },
+ *       { name: 'Backend', nodes: [{ id: 'api', label: 'API', detail: 'NestJS' }] },
+ *     ]}
+ *     links={[{ from: 'web', to: 'api', label: 'REST over HTTPS' }]}
+ *   />
+ */
+export interface DiagramNode {
+  id: string;
+  label: string;
+  /** One short line under the label, e.g. "NestJS + Fastify". */
+  detail?: string;
+}
+
+export interface DiagramLayer {
+  name: string;
+  nodes: DiagramNode[];
+  /** Dashed outline, for code that isn't a running service, such as shared libraries. */
+  dashed?: boolean;
+}
+
+export interface DiagramLink {
+  from: string | string[];
+  to: string | string[];
+  /** How they connect, e.g. "REST over HTTPS", "Socket.IO", "publishes jobs". */
+  label: string;
+}
+
+interface Props {
+  title: string;
+  layers: DiagramLayer[];
+  links: DiagramLink[];
+  /** A sentence under the diagram, e.g. what it leaves out. */
+  caption?: string;
+}
+
+const { title, layers, links, caption } = Astro.props;
+
+const nodes = new Map<string, { layer: number; node: DiagramNode }>();
+layers.forEach((layer, index) =>
+  layer.nodes.forEach((node) => {
+    if (nodes.has(node.id)) throw new Error(`ArchitectureDiagram "${title}": duplicate node id "${node.id}".`);
+    nodes.set(node.id, { layer: index, node });
+  }),
+);
+
+const ids = (value: string | string[]) => (Array.isArray(value) ? value : [value]);
+const find = (id: string) => {
+  const found = nodes.get(id);
+  if (!found) throw new Error(`ArchitectureDiagram "${title}": a link points to unknown node "${id}".`);
+  return found;
+};
+const joinList = new Intl.ListFormat('en-GB', { type: 'conjunction' });
+
+/** "All frontend apps" when a link covers a whole row of three or more, otherwise the labels as a list. */
+function describe(value: string | string[]) {
+  const found = ids(value).map(find);
+  const row = layers[found[0].layer];
+  const wholeRow =
+    row.nodes.length >= 3 &&
+    found.length === row.nodes.length &&
+    found.every((item) => item.layer === found[0].layer);
+  // Lowercase only the first letter, so names like "Shared libraries (Nx)" keep their acronyms.
+  return wholeRow
+    ? `All ${row.name.charAt(0).toLowerCase()}${row.name.slice(1)}`
+    : joinList.format(found.map((item) => item.node.label));
+}
+
+/**
+ * Each link is listed in a gap between rows: the gap just above the lower of the two rows it joins, so a link
+ * that skips a row sits next to the row it reaches. Links within one row are listed below that row.
+ */
+const gaps: { from: string; to: string; label: string }[][] = layers.map(() => []);
+for (const link of links) {
+  const from = Math.min(...ids(link.from).map((id) => find(id).layer));
+  const to = Math.min(...ids(link.to).map((id) => find(id).layer));
+  const gap = from === to ? from : Math.max(from, to) - 1;
+  gaps[gap].push({ from: describe(link.from), to: describe(link.to), label: link.label });
+}
+
+const titleId = `arch-${title
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-')
+  .replace(/^-|-$/g, '')}`;
+---
+
+<figure class="arch" aria-labelledby={titleId}>
+  <div class="arch-head">
+    <p class="arch-eyebrow">Architecture</p>
+    <p id={titleId} class="arch-title">{title}</p>
+  </div>
+
+  <div class="arch-body">
+    {
+      layers.map((layer, index) => (
+        <>
+          <div class:list={['arch-layer', { dashed: layer.dashed }]} role="group" aria-label={layer.name}>
+            <p class="arch-layer-name" aria-hidden="true">
+              {layer.name}
+            </p>
+            <ul class="arch-nodes" role="list">
+              {layer.nodes.map((node) => (
+                <li class="arch-node">
+                  <span class="arch-node-label">{node.label}</span>
+                  {node.detail && <span class="arch-node-detail">{node.detail}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {gaps[index].length > 0 && (
+            <ul class="arch-links" role="list" aria-label={`Connections from ${layer.name}`}>
+              {gaps[index].map((link) => (
+                <li>
+                  <span class="arch-link-ends">
+                    {link.from}
+                    <span class="arch-arrow" aria-hidden="true">
+                      →
+                    </span>
+                    <span class="visually-hidden"> connects to </span>
+                    {link.to}
+                  </span>
+                  <span class="arch-via">{link.label}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {gaps[index].length === 0 && index < layers.length - 1 && <div class="arch-gap" aria-hidden="true" />}
+        </>
+      ))
+    }
+  </div>
+
+  {caption && <figcaption class="arch-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .arch {
+    margin-block: 2rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elev);
+    box-shadow: var(--shadow-sm);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .arch-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+
+  .arch-title {
+    margin-top: 0.2rem;
+    font-size: 1.05rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .arch-body {
+    margin-top: 1rem;
+  }
+
+  /* --- A row of components --- */
+
+  .arch-layer {
+    padding: 0.75rem 0.85rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-subtle);
+  }
+
+  .arch-layer.dashed {
+    border-style: dashed;
+    border-color: var(--border-strong);
+    background: transparent;
+  }
+
+  .arch-layer-name {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .arch-nodes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .arch-node {
+    display: grid;
+    margin: 0;
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elev);
+    line-height: 1.3;
+  }
+
+  .arch-node-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .arch-node-detail {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* --- The connections between two rows, hung on a line that joins them --- */
+
+  .arch-links {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0 0 0 1.35rem;
+    padding: 0.75rem 0 0.75rem 1.1rem;
+    border-left: 2px solid var(--accent-ink);
+    list-style: none;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .arch-links li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.5rem;
+    margin: 0;
+  }
+
+  .arch-link-ends {
+    color: var(--text);
+  }
+
+  .arch-arrow {
+    margin-inline: 0.35rem;
+    color: var(--accent-ink);
+  }
+
+  .arch-via {
+    padding: 0.05rem 0.5rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    /* Nudged toward the text colour: plain accent-ink falls below 4.5:1 on the tinted pill in dark mode. */
+    color: color-mix(in srgb, var(--accent-ink) 80%, var(--text));
+  }
+
+  /* Rows with no direct connection between them sit a little apart, without a line. */
+  .arch-gap {
+    height: 0.75rem;
+  }
+
+  .arch-caption {
+    margin-top: 0.9rem;
+    font-size: 0.85rem;
+    color: var(--text-faint);
+  }
+</style>

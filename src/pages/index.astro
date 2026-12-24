@@ -8,8 +8,14 @@ import Projects from '../components/sections/Projects.astro';
 import Skills from '../components/sections/Skills.astro';
 import Stats from '../components/sections/Stats.astro';
 import Writing from '../components/sections/Writing.astro';
+import { experience } from '../data/experience';
 import { site } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProjects } from '../lib/content';
+
+// The current employer for search engines: the role whose period runs to "Present", with its live site if it has one.
+const currentJob = experience.find((job) => job.period.endsWith('Present'));
+const currentSite = (await getProjects()).find((project) => project.id === currentJob?.caseStudy)?.data.links.live;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -17,13 +23,16 @@ const jsonLd = {
   name: site.fullName,
   alternateName: site.name,
   jobTitle: site.role,
+  ...(currentJob && {
+    worksFor: { '@type': 'Organization', name: currentJob.company, ...(currentSite && { url: currentSite }) },
+  }),
   description: site.description,
   url: Astro.site?.href,
   image: new URL('/og.jpg', Astro.site).href,
   email: `mailto:${site.email}`,
   address: { '@type': 'PostalAddress', addressLocality: 'Lagos', addressCountry: 'NG' },
   sameAs: [site.socials.github, site.socials.linkedin],
-  knowsAbout: ['React', 'TypeScript', 'Next.js', 'Node.js', 'NestJS', 'LLM applications', 'RAG', 'Fintech'],
+  knowsAbout: [...site.focusAreas, 'React', 'Next.js', 'TypeScript', 'Node.js', 'NestJS', 'LLM applications'],
 };
 ---
 

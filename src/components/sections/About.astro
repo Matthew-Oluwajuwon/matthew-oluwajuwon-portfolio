@@ -1,10 +1,23 @@
 ---
 import { pillars } from '../../data/approach';
+import { experience } from '../../data/experience';
+import { about } from '../../data/site';
+import { emphasize } from '../../lib/content';
 
-const glance = [
-  { label: 'Now · Mar 2026 – Present', value: 'Head of Engineering (contract), Eventflutter' },
-  { label: 'Previously · Jan 2025 – Nov 2026', value: 'Frontend Engineer, Moniepoint Group' },
-  { label: 'Open to', value: 'Senior roles, contract or full-time, remote or relocation' },
+interface GlanceItem {
+  label: string;
+  value: string;
+}
+
+// The current and previous roles come from the work history, so their titles and dates match it.
+const [current, previous] = experience;
+const glance: GlanceItem[] = [
+  {
+    label: `Now · ${current.period}`,
+    value: `${current.role}${current.type ? ` (${current.type.toLowerCase()})` : ''}, ${current.company}`,
+  },
+  { label: previous.period, value: `${previous.role}, ${previous.company}` },
+  { label: 'Open to', value: 'Senior and lead roles: full-time, contract or freelance; remote or relocation' },
 ];
 ---
 
@@ -12,25 +25,12 @@ const glance = [
   <div class="container about">
     <div class="section-head">
       <p class="eyebrow">About</p>
-      <h2 id="about-title" class="section-title">Fintech and AI products, end to end</h2>
+      <h2 id="about-title" class="section-title">Hands-on engineer, engineering lead</h2>
     </div>
 
     <div class="about-body">
       <div class="about-text">
-        <p>
-          I'm a senior full-stack engineer with <strong>6+ years</strong> building fintech and AI-powered products for
-          some of Nigeria's largest banks and payment companies, including UBA, XpressPayments, Palmpay and Moniepoint.
-        </p>
-        <p>
-          I work <strong>end to end</strong>: React, Next.js and TypeScript on the front end; Node.js, NestJS, PostgreSQL,
-          MongoDB and Redis on the back end. My fintech work covers{' '}
-          <strong>payment gateways, merchant KYC, BVN verification and credit scoring</strong>.
-        </p>
-        <p>
-          At Moniepoint I built <strong>Moniebot</strong>, an LLM support assistant with RAG, intent routing, streaming
-          responses and human handoff. On contract, I lead an engineering team with an AI-first workflow (Claude Code,
-          Codex, Copilot) and <strong>quality gates on every pull request</strong>.
-        </p>
+        {about.map((paragraph) => <p set:html={emphasize(paragraph)} />)}
       </div>
 
       <aside class="glance card" aria-labelledby="glance-title">
@@ -115,6 +115,7 @@ const glance = [
     font-weight: 600;
     line-height: 1.45;
   }
+
 
   .pillars {
     display: grid;

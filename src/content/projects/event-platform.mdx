@@ -1,0 +1,196 @@
+---
+title: Event Ticketing & Vendor Marketplace
+summary: An events marketplace with escrow-protected payments, built as seven React and TypeScript apps, a Next.js website and a NestJS backend by a team of five I lead, with an AI-first engineering workflow.
+description: Seven React and TypeScript apps, a Next.js website and a NestJS backend for an events marketplace, built by a team of five I lead.
+company: Eventflutter
+role: Head of Engineering (contract)
+period: Nov 2026 – Present
+order: 1
+tags: [Next.js, React, Nx monorepo, NestJS, Fastify, MongoDB, Redis, RabbitMQ, Socket.IO, Playwright, Claude Code]
+stack:
+  - group: Frontend
+    items: [React, Next.js]
+  - group: Monorepo
+    items: [Nx]
+  - group: Backend
+    items: [NestJS, Fastify]
+  - group: Data and messaging
+    items: [MongoDB, Redis, RabbitMQ]
+  - group: Real-time
+    items: [Socket.IO]
+  - group: Auth
+    items: [JWT, Google sign-in, Apple sign-in, 2FA]
+  - group: Infrastructure
+    items: [DigitalOcean, App Platform, GitHub Actions]
+  - group: Testing and quality
+    items: [Vitest, React Testing Library, Playwright, SonarCloud]
+  - group: AI-assisted workflow
+    items: [Claude Code, OpenAI Codex, GitHub Copilot]
+posts: [ai-first-engineering-team]
+links:
+  live: https://www.eventflutter.com/
+metrics:
+  - value: '7'
+    label: React and TypeScript apps, plus a Next.js website
+  - value: '290+'
+    label: Merged pull requests of my own
+  - value: '5'
+    label: Engineers on the team I lead
+---
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## Overview
+
+Eventflutter is an events marketplace: people buy tickets, and hosts hire vendors and book venues with **escrow-protected payments**. The platform is **seven React and TypeScript apps** and a **Next.js website**, on a NestJS backend.
+
+I'm Head of Engineering on contract. I lead the technology behind the platform and a team of five engineers.
+
+## My role and ownership
+
+As Head of Engineering, I'm responsible for how the platform is built and how it reaches production:
+
+- **Architecture.** I chose the shape of the system: an Nx monorepo for the apps, and a single NestJS backend on Fastify with MongoDB, Redis and RabbitMQ.
+- **The team.** Five engineers, split between frontend and backend. I plan the work in sprints, and I agree the API contracts between the web and backend teams.
+- **Standards.** Every pull request needs one approval and passing checks before it merges. Technical decisions are written down as decision records.
+- **Delivery.** I own how work moves from development through pilot to production, with quality gates, CI and dependency security built in. I own CI/CD, the environments and production releases, and I approve every release after it passes on staging.
+- **Workflow.** I set up the team's AI-first workflow: Claude Code with custom skills, hooks and project rules, alongside OpenAI Codex and GitHub Copilot.
+
+Alongside leading, I built a large share of the platform myself:
+
+- the **Nx monorepo and its shared libraries**: the UI library, the API client, the shared types and utilities
+- the **backend foundations**: the module structure, authentication and the queues
+- the **CI/CD pipeline and infrastructure**
+- code across the seven apps and the website: more than **290 merged pull requests**
+
+The rest of the team built features across the apps and the backend within that architecture and those standards.
+
+## Architecture
+
+<ArchitectureDiagram
+  title="How Eventflutter fits together"
+  caption="Simplified: the seven apps are shown as one box. The apps, the backend and the data services run on DigitalOcean. Google and Apple sign-in are not shown."
+  layers={[
+    {
+      name: 'Shared libraries (Nx)',
+      dashed: true,
+      nodes: [
+        { id: 'ui', label: 'UI library' },
+        { id: 'client', label: 'API client' },
+        { id: 'types', label: 'Shared types' },
+        { id: 'utils', label: 'Utilities' },
+      ],
+    },
+    {
+      name: 'Frontend apps',
+      nodes: [
+        { id: 'apps', label: 'Seven apps', detail: 'React and TypeScript' },
+        { id: 'web', label: 'Next.js website' },
+      ],
+    },
+    {
+      name: 'Backend',
+      nodes: [{ id: 'api', label: 'NestJS app', detail: 'Fastify · its own repository' }],
+    },
+    {
+      name: 'Data and messaging',
+      nodes: [
+        { id: 'mongo', label: 'MongoDB' },
+        { id: 'redis', label: 'Redis', detail: 'cache, short-lived codes, locks' },
+        { id: 'rabbit', label: 'RabbitMQ', detail: 'background jobs' },
+      ],
+    },
+    {
+      name: 'External services',
+      nodes: [
+        { id: 'pay', label: 'Payment provider' },
+        { id: 'push', label: 'Push notifications' },
+        { id: 'email', label: 'Email provider' },
+        { id: 'files', label: 'File storage' },
+      ],
+    },
+  ]}
+  links={[
+    { from: ['ui', 'client', 'types', 'utils'], to: ['apps', 'web'], label: 'shared across the apps' },
+    { from: ['apps', 'web'], to: 'api', label: 'API calls over HTTPS' },
+    { from: 'apps', to: 'api', label: 'Socket.IO chat' },
+    { from: 'api', to: 'mongo', label: 'reads and writes' },
+    { from: 'api', to: 'redis', label: 'caches, stores codes, takes locks' },
+    { from: 'api', to: 'rabbit', label: 'queues emails, ticket PDFs, push and payment events' },
+    { from: 'rabbit', to: 'api', label: 'consumed in the background' },
+    { from: 'pay', to: 'api', label: 'payment webhooks' },
+    { from: 'api', to: 'pay', label: 'verifies payments' },
+    { from: 'api', to: ['push', 'email'], label: 'sends' },
+    { from: 'api', to: 'files', label: 'stores files' },
+  ]}
+/>
+
+### Frontend: seven apps and a website, one Nx monorepo
+
+The seven apps are React and TypeScript, and the website is Next.js. They live in one Nx monorepo and share four libraries: a **UI library** (the design system), an **API client**, **shared types** and **utilities**. Nx **module boundary rules** control which libraries each app may import. In CI, Nx **affected** commands build and test only what a change touches, and **local caching** skips work that hasn't changed.
+
+### Backend: one NestJS application
+
+The backend is a single, modular **NestJS** application on **Fastify**, in its own repository. Every app calls it over HTTPS.
+
+- **MongoDB** is the main database.
+- **Redis** handles caching, short-lived codes and tokens such as two-factor codes, and the locks used during payment processing.
+- **RabbitMQ** takes slow or failure-prone work off the request path: emails, ticket PDFs, push notifications and payment events.
+- **Socket.IO** powers in-app chat.
+- **Authentication** uses JWTs, with Google and Apple sign-in and two-factor authentication.
+
+### Delivery and infrastructure
+
+- **Hosting:** the apps, the backend, MongoDB, Redis and RabbitMQ all run on **DigitalOcean**. **App Platform** builds and deploys from the branch.
+- **Environments:** development, staging and production.
+- **On every pull request** (GitHub Actions): lint (including the Nx boundary rules), type-checks, **Vitest** and **React Testing Library** tests, and a **SonarCloud** quality gate.
+- **Before every release:** **Playwright** end-to-end tests run against staging, and I approve the production release.
+- **Dependency security** is built into the pipeline alongside the quality gates.
+- **Monitoring:** error tracking, logs, DigitalOcean metrics and alerts, and uptime checks.
+
+## Engineering challenges
+
+### Turning a payment into exactly one ticket
+
+**The problem.** A paid order has to produce a ticket, and only one. Confirmation of a payment can reach the backend three ways: the provider's **webhook**, a **check when the buyer returns** from checkout, and a **scheduled reconciliation** job that catches anything the other two missed. That makes the flow resilient to a missed webhook, but it means the same payment can arrive more than once.
+
+**The approach.** Each confirmation is processed by an idempotent handler, protected in four ways:
+
+- The amount and status are **verified with the payment provider** before anything is issued.
+- A short **Redis lock** on the payment reference stops two confirmations being processed at the same moment.
+- The handler **checks whether the payment is already fulfilled** and does nothing if it is.
+- A **unique index in MongoDB** on the payment reference rejects a second ticket at the database level.
+
+The ticket is recorded first. The PDF, the email and the push notification are separate jobs on RabbitMQ, so a failure in one of them never undoes a purchase.
+
+**The trade-off.** More moving parts to run and monitor: RabbitMQ, Redis locks and a reconciliation job, where a simpler design would have relied on the webhook alone.
+
+**The outcome.** Since launch, no paid order has failed to produce a ticket, and none has produced two.
+
+### Moving every app to a new design system
+
+**The problem.** Every app had to move to a new design system. We had planned eight weeks for it: a large, rule-following change spread across many files in every app.
+
+**The approach.** I set Claude Code up for the job before letting it do the bulk of the work:
+
+- a **custom skill** describing how the old components and styles map to the new design system
+- **project rules** with the new design system's conventions
+- **hooks** that ran lint, type-checks and tests automatically after the agent's edits
+- the work done **in batches**, each one reviewed in a pull request
+
+**The trade-offs.** The setup took real effort up front. Custom and one-off components still needed a person to migrate them. The volume of changes had to be reviewed carefully even with every check passing, and screens had to be checked by eye, because automated checks can't judge how a screen looks.
+
+**The outcome.** Every app moved to the new design system in about **one to two weeks, against the eight we had planned**.
+
+## Technical decisions
+
+- **An Nx monorepo for the apps.** The apps share one UI library, API client and set of types without publishing packages. There's one set of lint rules and conventions across all of them. Affected commands and caching keep CI fast as the apps grow, and one repository with one set of rules gives Claude Code the full context.
+- **One NestJS application, with queues inside it.** NestJS modules and dependency injection keep a growing backend organised for a team of five, and the team already knew TypeScript, NestJS and MongoDB. Putting RabbitMQ between the request path and the background work means the consumers can become separate services later without changing the code that publishes to them.
+- **MongoDB.** Events, vendors, venues and tickets have flexible, nested shapes that fit documents well.
+- **RabbitMQ for slow and fragile work.** Checkout and webhook requests return quickly. A failed email or PDF doesn't fail a purchase. Bursts of activity during big on-sales queue up instead of overloading the API.
+
+## Results
+
+- **Seven React and TypeScript apps, a Next.js website and a backend**, built by a team of five I lead.
+- **290+ merged pull requests** of my own across the apps and the website.
+- **No duplicate or lost tickets** since launch.
+- **Every app moved to a new design system in one to two weeks**, against eight weeks planned.

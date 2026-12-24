@@ -8,6 +8,10 @@ const showSetupNote = !formEnabled && import.meta.env.DEV;
 const thanksUrl = new URL('/thanks/', Astro.site).href;
 const [emailUser, emailDomain] = site.email.split('@');
 
+/** "What's this about?" options. The chosen one is sent with the message and added to the email subject. */
+const topics = ['A full-time role', 'A contract role', 'A freelance project', 'Something else'];
+const MESSAGE_MIN = 10;
+
 const links = [
   { label: 'LinkedIn', value: "Let's connect", href: site.socials.linkedin, icon: 'linkedin', external: true },
   { label: 'GitHub', value: 'See my code', href: site.socials.github, icon: 'github', external: true },
@@ -21,21 +25,20 @@ const links = [
       <div class="contact-main">
         <p class="contact-status">
           <span class="pulse" aria-hidden="true"></span>
-          Open to senior full-stack roles
+          {site.openTo}
         </p>
 
         <h2 id="contact-title" class="contact-title">
-          Have a role in mind? <span>Let's talk.</span>
+          Have a role or project in mind? <span>Let's talk.</span>
         </h2>
         <p class="contact-lead">
-          I'm open to senior full-stack roles, contract or full-time, remote or with relocation. If you're hiring, or just
-          want to talk about fintech or AI products, send me a message.
+          {site.availabilityStatement} If you're hiring, or have a fintech or AI product to build, send me a message.
         </p>
 
         <ul class="contact-facts" role="list">
           <li><Icon name="map-pin" size={16} /> {site.location}</li>
           <li><Icon name="globe" size={16} /> Remote or relocation</li>
-          <li><Icon name="briefcase" size={16} /> Contract or full-time</li>
+          <li><Icon name="briefcase" size={16} /> {site.engagement}</li>
         </ul>
 
         <ul class="contact-tiles" role="list">
@@ -80,7 +83,7 @@ const links = [
           <form class="contact-form" action="https://api.web3forms.com/submit" method="POST" data-contact-form>
             <div class="form-head">
               <h3 class="form-title">Send a message</h3>
-              <p class="form-sub">It comes straight to my inbox, and I'll reply by email.</p>
+              <p class="form-sub">It comes straight to my inbox, and I'll reply by email. All fields are required.</p>
             </div>
 
             <input type="hidden" name="access_key" value={PUBLIC_WEB3FORMS_KEY} />
@@ -96,6 +99,7 @@ const links = [
               aria-hidden="true"
             />
 
+            {/* Each field's error appears in the element named by aria-describedby. Without JS, the browser's own checks run instead. */}
             <div class="field-row">
               <div class="field">
                 <label for="contact-name">Name</label>
@@ -107,7 +111,9 @@ const links = [
                   placeholder="Your name"
                   required
                   maxlength="120"
+                  aria-describedby="contact-name-error"
                 />
+                <p class="field-error" id="contact-name-error"></p>
               </div>
               <div class="field">
                 <label for="contact-email">Email</label>
@@ -119,8 +125,21 @@ const links = [
                   placeholder="you@company.com"
                   required
                   maxlength="200"
+                  aria-describedby="contact-email-error"
                 />
+                <p class="field-error" id="contact-email-error"></p>
               </div>
+            </div>
+            <div class="field">
+              <label for="contact-topic">What's this about?</label>
+              <div class="select-wrap">
+                <select id="contact-topic" name="topic" required aria-describedby="contact-topic-error">
+                  <option value="" disabled selected>Choose one</option>
+                  {topics.map((topic) => <option value={topic}>{topic}</option>)}
+                </select>
+                <Icon name="chevron-down" size={16} class="select-icon" />
+              </div>
+              <p class="field-error" id="contact-topic-error"></p>
             </div>
             <div class="field">
               <label for="contact-message">Message</label>
@@ -130,8 +149,11 @@ const links = [
                 rows="5"
                 placeholder="Tell me about the role or project…"
                 required
+                minlength={MESSAGE_MIN}
                 maxlength="5000"
+                aria-describedby="contact-message-error"
               ></textarea>
+              <p class="field-error" id="contact-message-error"></p>
             </div>
 
             <button class="btn btn-primary submit" type="submit">
@@ -441,8 +463,10 @@ const links = [
     gap: 1rem;
   }
 
+  /* align-content keeps side-by-side inputs level when only one of them shows an error. */
   .field {
     display: grid;
+    align-content: start;
     gap: 0.4rem;
   }
 
@@ -452,6 +476,7 @@ const links = [
   }
 
   .field input,
+  .field select,
   .field textarea {
     width: 100%;
     padding: 0.7rem 0.85rem;
@@ -476,10 +501,61 @@ const links = [
   }
 
   .field input:focus,
+  .field select:focus,
   .field textarea:focus {
     outline: none;
     border-color: var(--accent-ink);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  /* Native select, restyled to match the text inputs, with the chevron drawn on top. */
+  .select-wrap {
+    position: relative;
+  }
+
+  .field select {
+    appearance: none;
+    padding-right: 2.5rem;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  /* The "Choose one" placeholder reads like the inputs' placeholders. */
+  .field select:has(option[value='']:checked) {
+    color: var(--text-faint);
+  }
+
+  .field select option {
+    color: var(--text);
+  }
+
+  .select-wrap :global(.select-icon) {
+    position: absolute;
+    top: 50%;
+    right: 0.85rem;
+    margin-top: -8px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  /* ---------- Validation ---------- */
+
+  .field-error {
+    font-size: 0.85rem;
+    color: var(--danger);
+  }
+
+  .field-error:empty {
+    display: none;
+  }
+
+  .field [aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  .field [aria-invalid='true']:focus {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
   }
 
   .submit {
@@ -568,8 +644,9 @@ const links = [
       display: none;
     }
 
+    /* Small enough that the address only ever breaks before the @, not inside the name. */
     .tile-email .tile-value {
-      font-size: 1.05rem;
+      font-size: 0.95rem;
     }
 
     .contact-tiles {
@@ -615,20 +692,81 @@ const links = [
     });
   });
 
-  // Send the contact form without leaving the page. Without JS it posts normally and redirects to /thanks/.
+  // Send the contact form without leaving the page, with an error message under each field that needs fixing.
+  // Without JS the form posts normally and redirects to /thanks/, and the browser's own checks
+  // (required, type="email", minlength) run instead of the messages below.
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   if (form) {
+    type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
     const status = form.querySelector<HTMLElement>('[data-status]')!;
     const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const baseSubject = form.querySelector<HTMLInputElement>('input[name="subject"]')!.value;
+    const fields = [...form.querySelectorAll<Field>('[aria-describedby$="-error"]')];
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    form.noValidate = true;
+
+    /** What's wrong with a field, or '' if nothing is. */
+    const problem = (field: Field): string => {
+      const value = field.value.trim();
+      switch (field.name) {
+        case 'name':
+          return value ? '' : 'Please enter your name.';
+        case 'email':
+          if (!value) return 'Please enter your email address.';
+          return EMAIL.test(value) ? '' : 'Please enter a valid email address, like you@company.com.';
+        case 'topic':
+          return value ? '' : "Please choose what it's about.";
+        case 'message': {
+          if (!value) return 'Please write a message.';
+          const min = (field as HTMLTextAreaElement).minLength;
+          return value.length >= min ? '' : `Please add a little more detail (at least ${min} characters).`;
+        }
+        default:
+          return '';
+      }
+    };
+
+    /** Shows or clears the field's error. Returns true if the field is valid. */
+    const check = (field: Field): boolean => {
+      const message = problem(field);
+      document.getElementById(field.getAttribute('aria-describedby')!)!.textContent = message;
+      if (message) field.setAttribute('aria-invalid', 'true');
+      else field.removeAttribute('aria-invalid');
+      return !message;
+    };
+
+    for (const field of fields) {
+      // Once a field shows an error, re-check it as the visitor fixes it.
+      field.addEventListener('input', () => {
+        if (field.hasAttribute('aria-invalid')) check(field);
+      });
+      // Check a field when the visitor leaves it, but don't flag fields they haven't filled in yet.
+      field.addEventListener('blur', () => {
+        if (field.value.trim()) check(field);
+      });
+    }
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+
+      // Check every field (not just up to the first problem), then move focus to the first one to fix.
+      // Its label and error message are read out together, through aria-describedby.
+      const invalid = fields.filter((field) => !check(field));
+      if (invalid.length > 0) {
+        status.textContent = '';
+        invalid[0].focus();
+        return;
+      }
+
       submit.disabled = true;
       status.dataset.state = 'pending';
       status.textContent = 'Sending…';
 
       const data = Object.fromEntries(new FormData(form));
       delete data.redirect;
+      data.subject = `${baseSubject}: ${data.topic}`;
 
       try {
         const response = await fetch(form.action, {

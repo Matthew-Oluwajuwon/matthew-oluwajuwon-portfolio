@@ -1,16 +1,17 @@
 ---
-title: 'What I learned building an LLM support assistant that resolved up to 40% of inquiries'
-description: RAG, intent routing, streaming and knowing when to hand off to a human. Notes from building Moniebot at Moniepoint.
+title: 'What I learned working on an LLM support assistant that resolved about 40% of inquiries'
+description: Streaming, handing off to a human, and a chat SDK other teams could rely on. Notes from building Moniebot's client side at Moniepoint.
 pubDate: 2026-12-15
-tags: [AI, LLM, RAG]
+updatedDate: 2026-12-23
+tags: [AI, LLM, Frontend]
 draft: false
 ---
 
 Customer support at a fintech has two jobs that pull against each other. It has to answer people quickly, because a question about money rarely feels like it can wait. And it has to get the hard cases to a person who can actually fix them.
 
-At Moniepoint I worked on both halves of that on the AI Customer Support Platform. **Moniebot** was the AI first line of support: an LLM assistant that answers customers before anyone else does. **Moniedesk** was the real-time platform support agents worked from, so they could resolve and escalate issues from one place. Together they cut average response time by **30%**, and Moniebot resolved **up to 40%** of inquiries before they reached an agent.
+At Moniepoint I worked on both halves of that on the AI Customer Support Platform. **Moniebot** was the AI first line of support: an LLM assistant that answers customers before anyone else does. **Moniedesk** was the real-time platform support agents worked from, so they could resolve and escalate issues from one place. With Moniebot answering first, agents' average response time fell by **30%**, and Moniebot resolved about **40%** of inquiries before they reached an agent.
 
-These are the ideas that shaped how I built it.
+My part was the client side: Moniebot's streaming chat UI, its chat SDK and the flows that hand conversations to human agents, plus the frontend of Moniedesk. Other engineers built the retrieval and routing pipeline behind the bot. These are the ideas that shaped the product, and what I learned building on top of that pipeline.
 
 ## The bot is the first line, not the whole team
 
@@ -38,22 +39,26 @@ LLM responses take time to generate, and a spinner makes every second feel longe
 
 Response time is something people feel, not just something a dashboard measures. Streaming doesn't make the model faster, but it turns dead time into progress the customer can see.
 
+On the client, that took more than appending text. The answer arrives over **Socket.IO** and renders as formatted markdown while it streams. A model's output is untrusted, so it's sanitised with **DOMPurify** before it reaches the page. Connections drop, sometimes mid-answer, so after a reconnect the chat fetches the completed message and replaces the partial one, matched by message ID so nothing appears twice.
+
 ## Design the handoff as carefully as the bot
 
 When an issue needs a person, Moniebot **hands off to a human agent**. This is where a lot of support bots fall down: the customer has explained their problem once, and now has to start again.
+
+We designed against that. The live chat with the agent continues on the same connection, in the same thread, so the customer sees the agent join with the bot conversation still above. The agent sees the full transcript, the customer's details, the topic and an AI summary before replying.
 
 The handoff path is part of the AI product, not an afterthought. On our side it led into Moniedesk, where agents could resolve and escalate issues from one place, and into the **Ticket Manager**, which organised escalated tickets so complaints were triaged and resolved faster. A bot is only as good as what happens after it says "let me get someone for you."
 
 ## Build it so the next team doesn't start from scratch
 
-Once the assistant worked for one part of the business, the bigger win was making it easy for others to adopt. I created **reusable AI skills** that let other Moniepoint product teams integrate the Moniedesk chat SDK and tailor the bot to their own domain.
+Once the assistant worked for one part of the business, the bigger win was making it easy for others to adopt. The chat ships as a **versioned React package**, so each product upgrades when it's ready, with semantic versioning and a changelog for every release. I also wrote **coding-agent skills** that walk other Moniepoint product teams through integrating the chat SDK and tailoring the bot to their own domain.
 
 The first version of an AI feature is expensive. The second, third and fourth should be much cheaper, and that only happens if you design for reuse from the start.
 
 ## Results
 
-- **30%** reduction in average response time.
-- **Up to 40%** of inquiries resolved by Moniebot before they reached an agent.
+- Agents' average response time fell by **30%**, with Moniebot taking simple questions off their queue.
+- About **40%** of inquiries resolved by Moniebot before they reached an agent.
 - Other product teams could integrate the chat SDK and tailor the bot to their own domain.
 
 ## What I'd tell a team building one

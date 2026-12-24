@@ -1,9 +1,10 @@
 /**
  * Generates the social preview image (public/og.jpg) and the favicons made from your photo.
- * Run with `npm run og` after changing your name, title or photo. The output is committed, so builds stay fast.
+ * Run with `npm run og` after changing your name, title or photo. Text comes from src/data/site.ts. The output is committed, so builds stay fast.
  */
 import { writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
+import { site } from '../src/data/site.ts';
 
 const out = new URL('../public/', import.meta.url);
 const file = (name) => new URL(name, out).pathname;
@@ -48,6 +49,12 @@ function toIco(images) {
   });
   return Buffer.concat([header, ...entries, ...images.map((image) => image.data)]);
 }
+
+const esc = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** The title, split onto two lines at " & " so a long one still fits beside the photo. */
+const roleLines = site.role.split(/ (?=& )/);
+const [firstName, ...lastNames] = site.name.split(' ');
 
 /*
  * Social preview (1200 × 630): details on the left, your photo on the right in the same ring as the hero,
@@ -99,13 +106,17 @@ const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"
   <!-- Details -->
   <rect x="80" y="86" width="372" height="44" rx="22" fill="#ffffff" fill-opacity="0.04" stroke="#24282b" stroke-width="2"/>
   <circle cx="106" cy="108" r="6" fill="#2e9470"/>
-  <text x="124" y="115" font-family="${font}" font-size="20" fill="#a3a8ae">Open to senior full-stack roles</text>
-  <text x="80" y="232" font-family="${font}" font-size="82" font-weight="700" fill="#ecedee" letter-spacing="-2.5">Matthew</text>
-  <text x="80" y="318" font-family="${font}" font-size="82" font-weight="700" fill="#ecedee" letter-spacing="-2.5">Oluwajuwon</text>
-  <text x="80" y="382" font-family="${font}" font-size="38" font-weight="500" fill="#2e9470" letter-spacing="-0.5">Senior Full-Stack Engineer</text>
-  <text x="80" y="436" font-family="${font}" font-size="26" fill="#a3a8ae">Fintech · AI Products · React / Node.js</text>
+  <text x="124" y="115" font-family="${font}" font-size="20" fill="#a3a8ae">${esc(site.openTo)}</text>
+  <text x="80" y="232" font-family="${font}" font-size="82" font-weight="700" fill="#ecedee" letter-spacing="-2.5">${esc(firstName)}</text>
+  <text x="80" y="318" font-family="${font}" font-size="82" font-weight="700" fill="#ecedee" letter-spacing="-2.5">${esc(lastNames.join(' '))}</text>
+  ${roleLines
+    .map(
+      (line, i) =>
+        `<text x="80" y="${382 + i * 48}" font-family="${font}" font-size="38" font-weight="500" fill="#2e9470" letter-spacing="-0.5">${esc(line)}</text>`,
+    )
+    .join('\n  ')}
   <line x1="80" y1="510" x2="1120" y2="510" stroke="#24282b" stroke-width="2"/>
-  <text x="80" y="560" font-family="${font}" font-size="24" fill="#8a9096">Lagos, Nigeria · Open to remote &amp; relocation · Contract or full-time</text>
+  <text x="80" y="560" font-family="${font}" font-size="24" fill="#8a9096">Lagos, Nigeria · Remote or relocation · ${esc(site.engagement)}</text>
 </svg>`;
 
 /** Your photo as a circle, for the preview. */

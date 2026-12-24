@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig, envField } from 'astro/config';
+import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 /** The live address. Change it here if the domain ever changes. */
@@ -30,6 +31,8 @@ export default defineConfig({
     },
   },
   integrations: [
+    // Lets case studies and posts written as .mdx place components (such as architecture diagrams) in their text.
+    mdx(),
     sitemap({
       filter: (page) => !page.includes('/thanks'),
     }),

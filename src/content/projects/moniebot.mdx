@@ -1,0 +1,160 @@
+---
+title: Moniebot & Moniedesk
+summary: The client side of Moniepoint's AI customer support. A streaming chat for its LLM assistant, a React SDK other products install, and the real-time workspace support agents answer from.
+description: The client side of Moniepoint's AI customer support, from a streaming LLM chat and a React SDK to the real-time agent workspace.
+company: Moniepoint Group
+role: Software Engineer, AI Customer Support Platform
+period: Jan 2025 – Nov 2026
+order: 2
+tags: [React, TypeScript, Socket.IO, Streaming chat UI, Chat SDK, Human handoff, Zustand, TanStack Query]
+stack:
+  - group: Frontend
+    items: [React, TypeScript]
+  - group: Real-time
+    items: [Socket.IO]
+  - group: State and data
+    items: [Zustand, TanStack Query]
+  - group: Rendering model output
+    items: [marked, DOMPurify]
+  - group: Chat SDK
+    items: [npm package, Semantic versioning]
+  - group: Testing
+    items: [Vitest, Playwright]
+posts: [building-moniebot]
+metrics:
+  - value: 30%
+    label: Faster average agent response time
+  - value: ~40%
+    label: Of inquiries resolved by Moniebot before an agent
+---
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## Overview
+
+Support at a fintech has two jobs that pull against each other: answer customers quickly, and get the hard cases to a person who can fix them.
+
+Moniepoint's AI Customer Support Platform does both. **Moniebot**, an LLM assistant, answers customers first. When a customer needs a person, the conversation moves to **Moniedesk**, the real-time workspace support agents work from. Issues that need more work are escalated to the **Ticket Manager**.
+
+I owned the client side of all of it: the customer chat, the chat SDK that puts it into Moniepoint products, Moniedesk and the Ticket Manager. Other engineers built the backend, including the retrieval (RAG) and intent-routing pipeline behind Moniebot.
+
+## My role and ownership
+
+As a Software Engineer on the platform, I owned these frontends, working with other frontend engineers on some of them:
+
+- **Moniebot's customer chat**: the streaming chat UI, and the flow that hands a conversation to a human agent.
+- **The chat SDK**: a versioned React package that other Moniepoint products install to add the chat.
+- **Moniedesk**: the agent workspace, including the social media channels and role-based access control.
+- **The Ticket Manager**: a separate app for tickets escalated by support agents.
+- **Reusable AI skills**: coding-agent skills that walk other teams through adding the chat SDK to their product.
+
+I made the frontend technical decisions: how state and server data are managed, how the SDK is shipped, how the model's output is rendered, and the testing setup.
+
+## Architecture
+
+<ArchitectureDiagram
+  title="How the support platform fits together"
+  caption="Simplified, with no internal service names. I built the chat SDK, the customer chat inside it, and both agent tools. Other engineers built the dashed row."
+  layers={[
+    {
+      name: 'Where customers write',
+      nodes: [
+        { id: 'products', label: 'Moniepoint products', detail: 'with the chat SDK' },
+        { id: 'social', label: 'Social channels', detail: 'WhatsApp, Messenger, Instagram, X' },
+      ],
+    },
+    {
+      name: 'Backend (other engineers)',
+      dashed: true,
+      nodes: [
+        { id: 'backend', label: 'Support backend', detail: 'with the Moniebot pipeline: RAG and intent routing' },
+        { id: 'tickets', label: 'Ticket service' },
+      ],
+    },
+    {
+      name: 'Agent tools',
+      nodes: [
+        { id: 'desk', label: 'Moniedesk', detail: 'agent workspace' },
+        { id: 'manager', label: 'Ticket Manager', detail: 'separate app' },
+      ],
+    },
+  ]}
+  links={[
+    { from: 'products', to: 'backend', label: 'Socket.IO: streamed answers, then the agent chat' },
+    { from: 'social', to: 'backend', label: 'messages, in one format' },
+    { from: 'backend', to: 'desk', label: 'Socket.IO: live conversations and handoffs' },
+    { from: 'desk', to: 'tickets', label: 'escalations' },
+    { from: 'manager', to: 'tickets', label: 'works the escalated tickets' },
+  ]}
+/>
+
+### The customer chat and the SDK
+
+The chat ships as a **React npm package**. A product installs it, renders the chat component and configures it with props: the theme, and the product or domain the bot serves. Callbacks let the host app react to events such as a handoff.
+
+One **Socket.IO** connection carries the whole conversation. Moniebot's answer streams in over it as it's generated, and after a handoff the live chat with the agent continues on the same connection, in the same thread. The customer sees the agent join, with the bot conversation still above.
+
+### Moniedesk and the Ticket Manager
+
+Moniedesk gets live updates over Socket.IO from the same support backend. Conversations from the chat and from **WhatsApp, Messenger, Instagram and X** arrive from the backend in one format, so agents answer all of them from one inbox, labelled by channel.
+
+When Moniebot hands a conversation over, the agent sees the **full transcript**, the **customer's details**, the **topic** of the issue and an **AI summary**, so the customer doesn't have to explain it again.
+
+**Role-based access control** is driven by permissions: the backend sends each user's permissions, and routes, menus and actions show or hide to match.
+
+The Ticket Manager is a separate app on its own ticket service. Agents escalate from Moniedesk, and the Ticket Manager gives them **queues and filters**, **assignment**, **status and history**, and **priority and response-time cues**.
+
+The frontends are tested with **Vitest** and, end to end, with **Playwright**.
+
+## Engineering challenges
+
+### Streaming answers that survive a dropped connection
+
+**The problem.** Moniebot's answers stream in token by token over Socket.IO, formatted as markdown written by a model. Connections drop, sometimes halfway through an answer, and a reply cut off in the middle is worse than a slow one.
+
+**The approach.**
+
+- Before the first token arrives, the chat shows that the bot is working, then the answer **renders as formatted markdown as it streams**.
+- Auto-scroll **follows the answer, but stops if the customer scrolls up** to read.
+- The model's output is untrusted, so it's parsed with **marked** and **sanitised with DOMPurify** before it reaches the page.
+- After a reconnect, the client **fetches the completed message and replaces the partial one**. **Message IDs** make sure it replaces rather than duplicates.
+- **Socket.IO acknowledgements** confirm that the server received each message the customer sends.
+
+**Why replace instead of resume.** The stored message is the source of truth, so the server doesn't have to track how far each client got. It was also the practical option, because the backend didn't support resuming a stream.
+
+### A chat SDK other teams can rely on
+
+**The problem.** Other Moniepoint products install the chat as a package. A breaking change in it would break someone else's product.
+
+**The approach.**
+
+- **Semantic versioning**: breaking changes only in major versions, so teams pin a version and upgrade when they're ready.
+- A **changelog** for every release, saying what changed and how to upgrade.
+- **Tests run before every release**.
+- **Configuration and theming through props**, and **callbacks for events**, so teams adapt the chat without changing its code.
+
+To make adoption easier, I wrote **coding-agent skills** that walk an agent through adding the SDK to a product: installing and wiring it up, configuring and theming it, setting the domain the bot serves, and hooking up the events and handoff.
+
+### A live workspace for many conversations
+
+**The problem.** Agents work many conversations at once, from the chat and four social channels, all updating live. The inbox had to stay fast, and the live updates had to stay consistent with the data loaded from the server.
+
+**The approach.**
+
+- **Virtualised lists** render only the conversations and messages on screen.
+- Bursts of socket events are **batched** before the UI updates.
+- **Memoised rows**, so conversations that haven't changed don't re-render.
+- **Live data from Socket.IO lives in Zustand**. Everything else loads through **TanStack Query**. Each piece of data has one home.
+
+## Technical decisions
+
+- **Zustand for live data, TanStack Query for the rest.** TanStack Query handles loading, caching, retries and refetching for ordinary server data. Keeping live socket data in a Zustand store gives each piece of data one clear owner.
+- **The SDK as a versioned npm package.** Each product upgrades on its own terms, instead of every change landing on every team at once.
+- **marked with DOMPurify.** Answers written by a model are untrusted input, so they're sanitised before they reach the page.
+
+## Results
+
+These are results for the platform as a whole. The bot's answers come from the pipeline other engineers built, delivered through the chat and agent tools I built.
+
+- **Agents' average response time fell by 30%**, as Moniebot took simple questions off their queue.
+- **Moniebot resolved about 40% of inquiries** before they reached an agent.
+- Other Moniepoint product teams can add the chat through the SDK, with skills that walk their coding agents through it.

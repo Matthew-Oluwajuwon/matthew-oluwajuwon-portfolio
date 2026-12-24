@@ -1,0 +1,168 @@
+---
+title: Payment Gateway & Merchant Platform
+summary: Frontend engineer on XpressPayments' payment gateway, VAS bill payment platform and merchant portal. One checkout for five payment methods, self-serve merchant KYC, and 35% faster page loads.
+description: One checkout for five payment methods, self-serve merchant KYC and 35% faster page loads across XpressPayments' payment products.
+company: Xpress Payment Solutions Ltd
+role: Frontend Engineer
+period: Jun 2022 – Oct 2024
+order: 3
+tags: [React, TypeScript, Payments, Payment gateway, KYC, Merchant onboarding, Performance, Accessibility]
+stack:
+  - group: Frontend
+    items: [React, TypeScript]
+  - group: State
+    items: [Redux Toolkit]
+  - group: Styling
+    items: [Tailwind CSS]
+  - group: Testing
+    items: [Jest, React Testing Library]
+  - group: Performance
+    items: [Lighthouse, Chrome DevTools]
+metrics:
+  - value: 35%
+    label: Faster page loads from optimising shared components
+  - value: '5'
+    label: Payment methods in one checkout
+  - value: '3'
+    label: Products taken to production
+---
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## Overview
+
+Over two years at XpressPayments I worked on three payment products:
+
+- a **payment gateway** that lets merchants take payments online
+- a **value-added services (VAS) platform** for airtime, data and TV subscriptions
+- a **merchant portal** for onboarding, KYC and access to the company's other products
+
+All three went live and were used by real customers and merchants.
+
+## My role and ownership
+
+I led the frontend through seniority rather than as anyone's manager:
+
+- **Architecture.** I chose the frontend structure, libraries and patterns, including TypeScript, Redux Toolkit for state and Tailwind CSS for styling.
+- **Standards.** I reviewed the other frontend engineers' code and set the review standards.
+- **Planning.** I broke down and estimated the frontend work, and planned it with product and backend.
+- **Mentoring.** I mentored other frontend engineers.
+
+What I built:
+
+- I led frontend development of the **payment gateway**: the checkout and the merchant dashboard.
+- I built the **VAS platform** frontend.
+- I designed and built the **merchant portal**.
+- I optimised the **shared UI components**, cutting page load time by 35%.
+
+Other engineers built the backend, including every integration with third-party services.
+
+## Architecture
+
+<ArchitectureDiagram
+  title="How the products fit together"
+  caption="Simplified, with no provider names. The frontends row is my work, alongside other frontend engineers. Other engineers built the dashed row."
+  layers={[
+    {
+      name: 'Who uses them',
+      nodes: [
+        { id: 'customers', label: 'Customers' },
+        { id: 'merchants', label: 'Merchants' },
+        { id: 'agents', label: 'Agents and resellers' },
+      ],
+    },
+    {
+      name: 'Frontends',
+      nodes: [
+        { id: 'checkout', label: 'Checkout', detail: 'hosted page, inline popup, payment links' },
+        { id: 'dashboard', label: 'Merchant dashboard', detail: 'payment gateway' },
+        { id: 'vas', label: 'VAS platform', detail: 'bill payments and monitoring' },
+        { id: 'portal', label: 'Merchant portal', detail: 'onboarding, KYC, one login' },
+      ],
+    },
+    {
+      name: 'Backend (other engineers)',
+      dashed: true,
+      nodes: [{ id: 'backend', label: 'XpressPayments backend' }],
+    },
+    {
+      name: 'Third-party services',
+      nodes: [
+        { id: 'cards', label: 'Card processing' },
+        { id: 'transfers', label: 'Bank transfers' },
+        { id: 'billers', label: 'Billers' },
+        { id: 'identity', label: 'Identity checks' },
+      ],
+    },
+  ]}
+  links={[
+    { from: 'customers', to: ['checkout', 'vas'], label: 'pay merchants and buy bills' },
+    { from: 'merchants', to: ['dashboard', 'portal', 'vas'], label: 'run their business' },
+    { from: 'agents', to: 'vas', label: 'sell bills to their customers' },
+    { from: ['checkout', 'dashboard', 'vas', 'portal'], to: 'backend', label: 'API calls' },
+    { from: 'backend', to: ['cards', 'transfers', 'billers', 'identity'], label: 'every third-party call goes through here' },
+  ]}
+/>
+
+### Payment gateway
+
+The **checkout** takes five payment methods: **card**, **bank transfer**, **USSD**, **QR code** and **wallet**. Card payments go through the verification steps a card or bank asks for: **OTP**, **PIN** or **3-D Secure**. Merchants can send customers to a **hosted checkout page**, open it as an **inline popup** on their own site, or share **payment links**. The **merchant dashboard** is where they manage the payments they take.
+
+Card and payment safety on the frontend:
+
+- Card details are **encrypted in the browser** before they're sent, and **never stored**: not in local storage, not in logs.
+- The final status of a payment **comes from the server**. The browser's view of success is never trusted.
+- Checkout sessions **expire** after a set time, and a payment **can't be submitted twice**.
+
+### VAS platform
+
+Consumers buy **airtime, data and TV subscriptions** on it, agents and resellers sell them to their own customers, and businesses use the service through an API. Its transaction monitoring tools offer **search and filters**, **live status** for pending, successful and failed transactions, and **reports and exports**.
+
+### Merchant portal
+
+Onboarding is a **multi-step flow** that merchants can save and resume, with **document uploads** and file checks. **Identity checks** on BVN or business registration run during the flow, and a **review status** shows merchants where their application stands and what to fix. Once onboarded, merchants open the company's other products with **one login**.
+
+### Shared components
+
+The UI components are shared between the apps in one repository. I made them faster (below) and more accessible:
+
+- **Keyboard support**, with visible focus and a sensible focus order, including in modals.
+- **Labelled form fields**, errors announced to screen readers, and ARIA where it's needed.
+
+The frontends are tested with **Jest** and **React Testing Library**.
+
+## Engineering challenges
+
+### One checkout, five payment methods
+
+**The problem.** Each payment method has its own steps, error cases and timeouts. Card verification varies by card and bank, and has to recover cleanly when a step fails. Mixing all of that in one component made bugs easy to introduce.
+
+**The approach.** I gave each payment method its **own step-by-step flow**, behind a shared checkout shell. Redux Toolkit keeps the state of these long flows predictable and easy to debug.
+
+**The outcome.** Each method can be added or changed as its own flow, without breaking the others.
+
+### Cutting page load time by 35%
+
+**The problem.** Key pages were slow to load, across products built from the same shared components.
+
+**The approach.** I found the causes with **Lighthouse** and the **Network and Performance panels in Chrome DevTools**, then fixed them where they lived: in the shared components.
+
+- **Code splitting**: routes and heavy components load only when they're needed.
+- **Lighter dependencies**: heavy libraries replaced or trimmed, with unused code tree-shaken.
+- **Fewer re-renders**: shared components memoised, and props and state that caused needless re-renders fixed.
+- **Smaller assets**: lighter images, icons and fonts, with static files cached.
+
+**The trade-offs.** Shared components are used by every product, so each change needed extra testing and review to avoid breaking one of them. Code splitting also meant adding loading states for the parts that now load on demand.
+
+**The outcome.** Page load time fell by **35%**, measured with Lighthouse and DevTools before and after. Because the fixes were in the shared components, every product that used them got faster.
+
+## Technical decisions
+
+- **TypeScript.** Payment and KYC data shapes are checked at compile time.
+- **Redux Toolkit.** Predictable, debuggable state for long multi-step flows like checkout and onboarding.
+- **Tailwind CSS.** Consistent styling across the products from one set of design tokens, with less custom CSS to ship.
+- **One flow per payment method.** Methods can be added or changed without breaking the others.
+
+## Results
+
+- **35% faster page loads** from optimising the shared components.
+- **All three products went live** and were used by real customers and merchants.

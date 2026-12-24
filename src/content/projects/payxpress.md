@@ -1,6 +1,6 @@
 ---
 title: PayXpress
-summary: Secure payment processing app integrating multiple payment methods.
+summary: Payment app supporting multiple payment methods.
 period: Feb – May 2021
 order: 10
 caseStudy: false

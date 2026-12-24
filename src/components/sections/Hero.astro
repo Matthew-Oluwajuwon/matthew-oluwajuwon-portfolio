@@ -1,5 +1,6 @@
 ---
 import { site } from '../../data/site';
+import { emphasize } from '../../lib/content';
 import Avatar from '../Avatar.astro';
 import Icon from '../Icon.astro';
 ---
@@ -15,25 +16,28 @@ import Icon from '../Icon.astro';
         <li class="status">{site.engagement}</li>
       </ul>
 
-      <h1 id="hero-title" class="hero-title">
-        {site.name}{' '}
+      <p class="hero-name">
+        <strong>{site.name}</strong>
         <span class="hero-role">{site.role}</span>
-      </h1>
-      <p class="hero-tagline">{site.tagline}</p>
-
-      <p class="hero-lead">
-        I build <strong>fintech and AI-powered products end to end</strong>: React, Next.js and TypeScript on the front
-        end, Node.js and NestJS on the back end, for some of Nigeria's largest banks and payment companies. On contract, I
-        lead an engineering team with an <strong>AI-first workflow</strong> and{' '}
-        <strong>quality gates on every pull request</strong>.
       </p>
+
+      <h1 id="hero-title" class="hero-title" set:html={emphasize(site.headline)} />
+
+      <p class="hero-lead">{site.intro}</p>
+
+      <ul class="focus-areas" role="list" aria-label="Focus areas">
+        {site.focusAreas.map((area) => <li>{area}</li>)}
+      </ul>
 
       <div class="hero-actions">
         <a class="btn btn-primary" href="#projects">
-          View my work <Icon name="arrow-right" size={16} />
+          View case studies <Icon name="arrow-right" size={16} />
         </a>
         <a class="btn btn-secondary" href={site.cv} download>
           <Icon name="download" size={16} /> Download CV
+        </a>
+        <a class="link hero-contact" href="#contact">
+          Get in touch <Icon name="arrow-right" size={15} />
         </a>
       </div>
 
@@ -127,32 +131,49 @@ import Icon from '../Icon.astro';
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--success) 22%, transparent);
   }
 
-  .hero-title {
-    font-size: clamp(2.5rem, 6.5vw, 4.25rem);
+  /* Name and title: one compact line above the headline (wraps to two on narrow screens). */
+  .hero-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.6rem;
+    font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+    line-height: 1.35;
+  }
+
+  .hero-name strong {
     font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
+    letter-spacing: -0.01em;
   }
 
   .hero-role {
-    display: block;
-    margin-top: 0.5rem;
-    font-size: clamp(1.35rem, 3vw, 1.85rem);
     font-weight: 550;
-    letter-spacing: -0.02em;
+    color: var(--accent-ink);
+  }
+
+  .hero-role::before {
+    content: '·';
+    content: '·' / '';
+    margin-right: 0.6rem;
+    color: var(--text-faint);
+  }
+
+  .hero-title {
+    margin-top: 0.9rem;
+    font-size: clamp(2rem, 4.6vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .hero-title :global(strong) {
+    font-weight: inherit;
     color: var(--accent-ink);
   }
 
   .status:has(.status-dot) {
     padding-left: 0.65rem;
-  }
-
-  .hero-tagline {
-    margin-top: 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
-    letter-spacing: 0.01em;
-    color: var(--text-faint);
   }
 
   .hero-lead {
@@ -163,15 +184,35 @@ import Icon from '../Icon.astro';
     color: var(--text-muted);
   }
 
-  .hero-lead strong {
-    color: var(--text);
+  /* The five focus areas, in the mono style of the old tagline. */
+  .focus-areas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0;
+    max-width: 40rem;
+    margin-top: 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.01em;
+    color: var(--text-faint);
+  }
+
+  .focus-areas li:not(:last-child)::after {
+    content: '·';
+    content: '·' / '';
+    margin-inline: 0.6rem;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.75rem;
     margin-top: 2rem;
+  }
+
+  .hero-contact {
+    margin-left: 0.5rem;
   }
 
   .hero-meta {
@@ -313,6 +354,17 @@ import Icon from '../Icon.astro';
     to {
       opacity: 1;
       transform: scale(1.04);
+    }
+  }
+
+  /* Name and title stack once they no longer fit on one line, so the second line never starts with the dot. */
+  @media (max-width: 44rem) {
+    .hero-name {
+      flex-direction: column;
+    }
+
+    .hero-role::before {
+      display: none;
     }
   }
 

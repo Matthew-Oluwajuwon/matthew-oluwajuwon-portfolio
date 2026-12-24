@@ -1,0 +1,115 @@
+---
+title: Borrower Verification & Loan Dashboard
+summary: The frontend of a lending product. BVN verification, the loan application and eligibility result, the borrower dashboard and staff review screens, built on a three-month contract.
+description: The frontend of a lending product, from BVN verification and loan applications to the borrower dashboard and staff review screens.
+company: The Dataseed Company (SeedFi)
+role: Frontend Developer (Contract)
+period: Mar 2022 – May 2022
+order: 4
+tags: [React, TypeScript, Lending, Identity verification, BVN, Data privacy]
+stack:
+  - group: Frontend
+    items: [React, TypeScript]
+  - group: State
+    items: [Redux Toolkit]
+  - group: Styling
+    items: [Tailwind CSS]
+  - group: Testing
+    items: [Jest, React Testing Library]
+---
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+
+## Overview
+
+On a three-month contract with The Dataseed Company (SeedFi), I built the frontend of a lending product:
+
+- the flows that check **who a borrower is** and **whether they're eligible** for a loan
+- the **dashboard** borrowers use once they've applied
+- the **review screens** staff use to assess applications
+
+The BVN checks and the credit scoring itself ran on a backend that other engineers built. Everything was delivered within the contract, and it went live with real borrowers.
+
+## My role and ownership
+
+I led the frontend through seniority, guiding the other frontend engineers rather than managing them. I chose the frontend stack, structured the verification and application flows, and set the privacy rules the frontend follows.
+
+What I built:
+
+- the **BVN verification** flow
+- the **loan application**, with consent for the data used in scoring
+- the **eligibility result**
+- the **borrower dashboard**
+- the **staff review screens**
+
+## Architecture
+
+<ArchitectureDiagram
+  title="How the lending product fits together"
+  caption="Simplified, with no provider names. The frontend row is my work, alongside other frontend engineers. Other engineers built the dashed row."
+  layers={[
+    {
+      name: 'Who uses it',
+      nodes: [
+        { id: 'borrowers', label: 'Borrowers' },
+        { id: 'staff', label: 'SeedFi staff' },
+      ],
+    },
+    {
+      name: 'Frontend',
+      nodes: [
+        { id: 'app', label: 'Borrower app', detail: 'verification, application, dashboard' },
+        { id: 'review', label: 'Staff review screens' },
+      ],
+    },
+    {
+      name: 'Backend (other engineers)',
+      dashed: true,
+      nodes: [{ id: 'backend', label: 'SeedFi backend', detail: 'BVN checks and credit scoring' }],
+    },
+  ]}
+  links={[
+    { from: 'borrowers', to: 'app', label: 'verify, apply and manage loans' },
+    { from: 'staff', to: 'review', label: 'review applications' },
+    { from: ['app', 'review'], to: 'backend', label: 'API calls' },
+  ]}
+/>
+
+### Identity verification
+
+Borrowers confirm who they are with their **Bank Verification Number (BVN)**:
+
+- The 11-digit BVN is **validated before it's sent**.
+- A **one-time code** goes to the phone number linked to the BVN.
+- The flow shows whether the **name, date of birth and phone number match** what the borrower entered, and what to do if they don't.
+- A wrong BVN, a service outage or too many attempts each get a **clear message and a next step**.
+
+### Application and eligibility
+
+The **loan application** collects the data points the credit score is built from, with **consent screens** for the data borrowers agree to share. The **eligibility result** shows the decision: the approved amount and terms, or a decline with next steps. On the **staff review screens**, staff see the scores and can review or override applications.
+
+### Borrower dashboard
+
+Borrowers **start an application and follow its status** through review to disbursement, see their **repayment schedule**, and look back over their **loan history**.
+
+### Privacy and security
+
+The product handles BVNs and financial data, so the frontend follows four rules:
+
+- **Sensitive data is masked**, such as BVNs and account numbers, and revealed only when it's needed.
+- **Nothing sensitive is stored in the browser**: no BVN or personal data in local storage or logs.
+- **Sessions time out** after a period of inactivity.
+- **Staff screens are role-based**: each one is limited to the roles and permissions that need it.
+
+The frontend is tested with **Jest** and **React Testing Library**.
+
+## Technical decisions
+
+- **The stack.** React and TypeScript, Redux Toolkit for state and Tailwind CSS for styling, tested with Jest and React Testing Library.
+- **Flows as explicit steps.** Verification and the loan application are each broken into steps with their own states, including the failure states.
+- **Privacy rules on the frontend.** Masking, nothing sensitive in the browser, session timeouts and role-based staff screens.
+
+## Results
+
+- The verification flow, the application and the dashboard **went live** and were used by real borrowers.
+- Everything was **delivered within the three-month contract**.
+- I **handed it over** so the team could carry it on.

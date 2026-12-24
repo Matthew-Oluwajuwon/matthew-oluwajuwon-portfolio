@@ -9,7 +9,11 @@ const hasPosts = (await getPosts({ includeDrafts: false })).length > 0;
 
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p class="footer-copy">© {year} {site.fullName}</p>
+    <p class="footer-copy">
+      © {year} {site.fullName}{' '}
+      <span aria-hidden="true">·</span>{' '}
+      <a class="footer-source" href={site.sourceRepo} target="_blank" rel="noopener">Source on GitHub</a>
+    </p>
     <ul class="footer-links" role="list">
       <li>
         <a class="icon-btn" href={site.socials.github} rel="me noopener" target="_blank">
@@ -56,6 +60,19 @@ const hasPosts = (await getPosts({ includeDrafts: false })).length > 0;
   .footer-copy {
     font-size: 0.9rem;
     color: var(--text-faint);
+  }
+
+  .footer-source {
+    white-space: nowrap;
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--border-strong);
+  }
+
+  .footer-source:hover {
+    color: var(--text);
+    text-decoration-color: currentColor;
   }
 
   .footer-links {

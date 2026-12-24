@@ -129,8 +129,14 @@ const meta = [company, period].filter(Boolean).join(' · ');
     border-radius: inherit;
   }
 
+  /* Focus ring around the whole card rather than the title text, like the contact tiles. */
   .project-link:focus-visible {
     outline: none;
+  }
+
+  .project-link:focus-visible::after {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 3px;
   }
 
   .project-summary {

@@ -27,7 +27,9 @@ const {
   jsonLd,
 } = Astro.props;
 
-const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
+// Long titles (most post titles) skip the name suffix, so search results show the title itself.
+const suffixed = title ? `${title} · ${site.name}` : `${site.name} · ${site.role}`;
+const fullTitle = title && suffixed.length > 70 ? title : suffixed;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
 const ogImageType = /\.jpe?g$/i.test(image) ? 'image/jpeg' : /\.png$/i.test(image) ? 'image/png' : undefined;
@@ -42,8 +44,7 @@ const hasPosts = (await getPosts({ includeDrafts: false })).length > 0;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={site.fullName} />
-    <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 
     <!-- Runs before first paint so the page never flashes the wrong theme. -->
     <script is:inline>

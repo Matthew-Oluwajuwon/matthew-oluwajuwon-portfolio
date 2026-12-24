@@ -11,7 +11,7 @@ import Icon from '../Icon.astro';
       <p class="eyebrow">Experience</p>
       <h2 id="experience-title" class="section-title">Where I've worked</h2>
       <p class="section-intro">
-        Six years across banking, payments, lending and AI support.{' '}
+        Six years across banking, payments, lending and AI support, now leading an engineering team.{' '}
         <a class="link" href={site.cv} download>Download the full CV <Icon name="download" size={15} /></a>
       </p>
     </div>
@@ -26,7 +26,11 @@ import Icon from '../Icon.astro';
                 {job.role}
                 <span class="job-company">{job.company}</span>
               </h3>
-              <p class="job-meta">{[job.type, job.meta, job.location].filter(Boolean).join(' · ')}</p>
+              <p class="job-meta">
+                {[job.arrangement ? `${job.type}, ${job.arrangement}` : job.type, job.meta, job.location]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
 
               {job.highlights && (
                 <ul class="job-highlights">

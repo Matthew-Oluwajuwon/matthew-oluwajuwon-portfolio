@@ -1,6 +1,6 @@
 ---
 title: Echezona
-summary: High-performance e-commerce platform.
+summary: E-commerce platform.
 period: Apr 2024
 order: 6
 caseStudy: false

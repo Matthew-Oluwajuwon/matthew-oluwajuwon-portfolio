@@ -8,13 +8,16 @@ import { getPosts } from '../../lib/content';
 const posts = await getPosts();
 ---
 
-<BaseLayout title="Writing" description={`Notes by ${site.name} on building AI products, fintech and engineering teams.`}>
+<BaseLayout
+  title="Writing"
+  description={`Engineering notes by ${site.name}: leading an AI-first team, and building LLM, fintech and real-time products.`}
+>
   <section class="blog">
     <div class="container container-narrow">
       <p class="eyebrow">Writing</p>
-      <h1 class="blog-title">Notes on AI products and engineering</h1>
+      <h1 class="blog-title">Engineering notes from shipped work</h1>
       <p class="blog-intro">
-        What I've learned building LLM-powered products, fintech platforms and AI-first engineering teams.
+        What I've learned leading an AI-first engineering team and building LLM, fintech and real-time products.
         {
           posts.length > 0 && (
             <a class="link" href="/rss.xml">

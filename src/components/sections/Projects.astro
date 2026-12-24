@@ -1,5 +1,7 @@
 ---
+import { site } from '../../data/site';
 import { getProjects } from '../../lib/content';
+import Icon from '../Icon.astro';
 import ProjectCard from '../ProjectCard.astro';
 
 const projects = await getProjects();
@@ -29,6 +31,7 @@ const more = projects.filter((project) => !project.data.caseStudy);
       more.length > 0 && (
         <>
           <h3 class="more-title">Selected earlier products</h3>
+          <p class="more-intro">I built the frontend of each.</p>
           <ul class="projects-grid projects-grid-small" role="list">
             {more.map((project) => (
               <li>
@@ -39,6 +42,20 @@ const more = projects.filter((project) => !project.data.caseStudy);
         </>
       )
     }
+
+    <div class="source card">
+      <span class="source-icon"><Icon name="github" size={22} /></span>
+      <div class="source-text">
+        <h3 class="source-title">This site is open source</h3>
+        <p>
+          Astro and TypeScript with no client-side framework, MDX case studies with architecture diagrams rendered at
+          build time, and a content check that stops editing notes from going live.
+        </p>
+      </div>
+      <a class="btn btn-secondary source-link" href={site.sourceRepo} target="_blank" rel="noopener">
+        View the code <Icon name="arrow-up-right" size={16} />
+      </a>
+    </div>
   </div>
 </section>
 
@@ -59,9 +76,54 @@ const more = projects.filter((project) => !project.data.caseStudy);
   }
 
   .more-title {
-    margin: 3rem 0 1.25rem;
+    margin-top: 3rem;
     font-size: 1rem;
     color: var(--text-muted);
+  }
+
+  .more-intro {
+    margin: 0.25rem 0 1.25rem;
+    font-size: 0.95rem;
+    color: var(--text-faint);
+  }
+
+  .source {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 1rem;
+    padding: 1.25rem 1.35rem;
+  }
+
+  .source-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .source-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .source-title {
+    font-size: 1.1rem;
+  }
+
+  .source-text p {
+    margin-top: 0.25rem;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+  }
+
+  .source-link {
+    flex: none;
   }
 
   @media (max-width: 64rem) {
@@ -73,6 +135,15 @@ const more = projects.filter((project) => !project.data.caseStudy);
   @media (max-width: 50rem) {
     .projects-grid {
       grid-template-columns: 1fr;
+    }
+
+    .source {
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .source-text {
+      flex-basis: calc(100% - 4rem);
     }
   }
 </style>
