@@ -237,7 +237,9 @@ const html = `<!doctype html>
 
 const work = mkdtempSync(join(tmpdir(), 'cv-'));
 const htmlPath = join(work, 'cv.html');
+const pdfPath = join(work, 'cv.pdf');
 writeFileSync(htmlPath, html);
+let pdf;
 try {
   execFileSync(
     CHROME,
@@ -247,16 +249,26 @@ try {
       '--no-first-run',
       `--user-data-dir=${join(work, 'profile')}`,
       '--no-pdf-header-footer',
-      `--print-to-pdf=${OUT}`,
+      `--print-to-pdf=${pdfPath}`,
       `file://${htmlPath}`,
     ],
     { stdio: 'ignore', timeout: 60_000 },
   );
+  pdf = readFileSync(pdfPath);
 } finally {
   if (process.argv.includes('--keep-html')) console.log(`HTML kept at ${htmlPath} (contains the phone number).`);
   else rmSync(work, { recursive: true, force: true });
 }
 
-const pages = (readFileSync(OUT, 'latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
-console.log(`Wrote ${OUT}: ${pages} page${pages === 1 ? '' : 's'}.`);
+// Chrome stamps every PDF with the time it was made. Keep the existing file when nothing else differs,
+// so running this again without changes leaves git clean.
+const withoutDates = (bytes) => bytes.toString('latin1').replace(/\/(CreationDate|ModDate) \(D:[^)]*\)/g, '');
+const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+const summary = `${pages} page${pages === 1 ? '' : 's'}`;
+if (existsSync(OUT) && withoutDates(readFileSync(OUT)) === withoutDates(pdf)) {
+  console.log(`CV unchanged (${summary}): kept ${OUT}.`);
+} else {
+  writeFileSync(OUT, pdf);
+  console.log(`Wrote ${OUT}: ${summary}.`);
+}
 if (pages > 2) console.warn('The CV runs past two pages: shorten the content or tighten the layout.');
